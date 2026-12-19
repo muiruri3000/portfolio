@@ -19,6 +19,7 @@ spec:
         - https://www.muiruri.top
         - https://ruirutitans.com
         - https://www.ruirutitans.com
+        - https://ruirutitans.com/admin/login/
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
@@ -39,4 +40,3 @@ spec:
       static:
         - http://portfolio-svc.portfolio.svc.cluster.local/healthz
         - http://ruirutitans-frontend-svc.ruirutitans.svc.cluster.local/
-        - http://ruirutitans-backend-svc.ruirutitans.svc.cluster.local:8000/
