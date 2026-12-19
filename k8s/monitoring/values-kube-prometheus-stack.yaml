@@ -1,0 +1,114 @@
+# Tuned kube-prometheus-stack values for a single-node InterServer k3s VPS
+# Monitors both ruirutitans.com and muiruri.top without disturbing existing namespaces.
+
+# Disable standalone Alertmanager (we use Grafana Unified Alerting + Email SMTP to save RAM)
+alertmanager:
+  enabled: false
+
+# Disable k3s-inapplicable control plane scrapers (prevents noisy DOWN targets in k3s)
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: "5GB"
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    # Allow Prometheus to discover ServiceMonitors & Probes across all namespaces
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 768Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 6Gi
+
+grafana:
+  enabled: true
+  # Create secret `grafana-admin-secret` (keys: admin-user, admin-password) before helm install
+  admin:
+    existingSecret: grafana-admin-secret
+    userKey: admin-user
+    passwordKey: admin-password
+  # Create secret `grafana-smtp-secret` for email alerts (GF_SMTP_* env vars)
+  envFromSecret: grafana-smtp-secret
+  grafana.ini:
+    server:
+      domain: grafana.muiruri.top
+      root_url: https://grafana.muiruri.top
+    users:
+      allow_sign_up: false
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 384Mi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+    hosts:
+      - grafana.muiruri.top
+    tls:
+      - secretName: monitoring-tls-cert
+        hosts:
+          - grafana.muiruri.top
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 48Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 192Mi

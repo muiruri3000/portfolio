@@ -1,0 +1,42 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: external-websites
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-external-http
+  interval: 30s
+  scrapeTimeout: 15s
+  module: http_2xx
+  prober:
+    url: prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - https://muiruri.top
+        - https://www.muiruri.top
+        - https://ruirutitans.com
+        - https://www.ruirutitans.com
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: internal-services
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  jobName: blackbox-internal-http
+  interval: 30s
+  scrapeTimeout: 10s
+  module: http_internal
+  prober:
+    url: prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - http://portfolio-svc.portfolio.svc.cluster.local/healthz
+        - http://ruirutitans-frontend-svc.ruirutitans.svc.cluster.local/
+        - http://ruirutitans-backend-svc.ruirutitans.svc.cluster.local:8000/

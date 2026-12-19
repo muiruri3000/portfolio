@@ -1,0 +1,40 @@
+# Helm values for prometheus-community/prometheus-blackbox-exporter
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 10s
+      http:
+        valid_http_versions:
+          - HTTP/1.1
+          - HTTP/2.0
+        valid_status_codes: [] # defaults to 2xx
+        method: GET
+        preferred_ip_protocol: ip4
+        follow_redirects: true
+        fail_if_not_ssl: true
+    http_internal:
+      prober: http
+      timeout: 5s
+      http:
+        valid_http_versions:
+          - HTTP/1.1
+          - HTTP/2.0
+        # Accepts 2xx or 3xx (e.g. Django redirects)
+        valid_status_codes: [200, 201, 204, 301, 302, 304]
+        method: GET
+        preferred_ip_protocol: ip4
+        follow_redirects: true
+
+serviceMonitor:
+  selfMonitor:
+    enabled: true
