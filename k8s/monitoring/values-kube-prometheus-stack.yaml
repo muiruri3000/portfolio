@@ -65,13 +65,17 @@ grafana:
     enabled: true
     storageClassName: local-path
     size: 2Gi
+  livenessProbe:
+    initialDelaySeconds: 120
+    periodSeconds: 15
+    failureThreshold: 10
   resources:
     requests:
       cpu: 50m
       memory: 128Mi
     limits:
-      cpu: 300m
-      memory: 384Mi
+      cpu: 1000m
+      memory: 512Mi
   ingress:
     enabled: true
     ingressClassName: traefik
