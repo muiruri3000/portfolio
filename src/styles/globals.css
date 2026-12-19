@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* DevFolio light editorial palette */
+    --background: 0 0% 100%;          /* #ffffff */
+    --foreground: 0 0% 31%;           /* #4e4e4e */
+    --heading: 250 25% 5%;            /* #0a090f */
+    --card: 0 0% 100%;                /* #ffffff */
+    --card-foreground: 0 0% 31%;
+    --primary: 212 100% 50%;          /* #0078ff */
+    --primary-foreground: 0 0% 100%;  /* #ffffff */
+    --secondary: 210 25% 96%;
+    --secondary-foreground: 250 25% 5%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 212 100% 95%;
+    --accent-foreground: 212 100% 42%;
+    --border: 0 0% 89%;
+    --input: 0 0% 85%;
+    --ring: 212 100% 50%;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-heading;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-heading;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* DevFolio animated navbar underline */
+.devfolio-nav-link {
+  position: relative;
+}
+.devfolio-nav-link::before {
+  content: "";
+  position: absolute;
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  background-color: #ffffff;
+  transition: width 0.3s ease-in-out;
+}
+.devfolio-nav-link:hover::before,
+.devfolio-nav-link.active::before {
+  width: 100%;
+}
+
+/* DevFolio centered section heading accent bar */
+.devfolio-section-bar::after {
+  content: "";
+  display: block;
+  width: 50px;
+  height: 3px;
+  background: #0078ff;
+  margin: 18px auto 0;
+}
+
+/* DevFolio left-aligned subheading accent bar (About me) */
+.devfolio-left-bar::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  background: #0078ff;
+  margin-top: 10px;
+}
+
+/* DevFolio vertical resume timeline item */
+.devfolio-timeline-item {
+  position: relative;
+  border-left: 2px solid #0078ff;
+  padding: 0 0 24px 22px;
+}
+.devfolio-timeline-item:last-child {
+  padding-bottom: 0;
+}
+.devfolio-timeline-item::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  left: -9px;
+  top: 2px;
+  background: #ffffff;
+  border: 2px solid #0078ff;
+}
