@@ -1,0 +1,79 @@
+# Tuned Helm values for argo/argo-cd on a single-node InterServer k3s VPS
+# Exposed via Traefik at https://argocd.muiruri.top using Cloudflare Origin TLS.
+
+global:
+  domain: argocd.muiruri.top
+
+configs:
+  params:
+    # Traefik terminates TLS at the Ingress; avoid HTTP->HTTPS redirect loops
+    server.insecure: true
+
+# Disable optional components not needed on a single-node VPS to save RAM
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+redis-ha:
+  enabled: false
+
+redis:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+applicationSet:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+server:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      kubernetes.io/ingress.class: traefik
+      traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+    hostname: argocd.muiruri.top
+    # Uses default secretName `argocd-server-tls` in namespace `argocd`
+    tls: true

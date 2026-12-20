@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portfolio
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/muiruri3000/portfolio.git
+    targetRevision: main
+    path: k8s
+    directory:
+      # Only sync top-level k8s/*.yaml (namespace, deployment, service, ingress)
+      # Leaves k8s/monitoring/ and k8s/argocd/ untouched
+      recurse: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: portfolio
+  syncPolicy:
+    automated:
+      # Safe default: auto-heals drift without auto-deleting existing resources
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
