@@ -13,11 +13,9 @@ spec:
     server: https://kubernetes.default.svc
     namespace: ruirutitans
   syncPolicy:
-    # Starts with manual sync so you can inspect the exact diff in the Argo CD UI
-    # without unexpectedly modifying live MySQL, Secrets, or Deployments.
-    # Once verified, you can enable automated sync (keep prune: false for safety):
-    # automated:
-    #   prune: false
-    #   selfHeal: true
+    automated:
+      # Safe default: auto-heals drift without auto-deleting existing resources
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=false
