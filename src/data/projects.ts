@@ -296,9 +296,9 @@ export const projects: ProjectCaseStudy[] = [
   {
     slug: "ruiru-titans",
     name: "Ruiru Titans",
-    shortTitle: "Cloud-Native Football Operations & Competition Platform",
+    shortTitle: "Cloud-Native Football Platform, GitOps & Observability Stack",
     tagline:
-      "Production community football platform supporting 40–50 active players, containerized and deployed on Kubernetes (k3s) with Traefik HTTPS ingress, GitHub Actions CI/CD, and GHCR.",
+      "Production community football platform and multi-app Kubernetes (k3s) cluster running behind Cloudflare Full (strict) TLS, Traefik ingress, Argo CD GitOps auto-sync, and Prometheus/Blackbox/Grafana observability.",
     status: "Production",
     category: "Cloud-Native & DevOps",
     timeframe: "2026 – Present",
@@ -307,49 +307,51 @@ export const projects: ProjectCaseStudy[] = [
     liveUrl: "https://www.ruirutitans.com",
     liveLabel: "ruirutitans.com",
     summaryPlain:
-      "Ruiru Titans turns weekly community football fixtures into an organized competition platform with automated league tables, Golden Boot, assists, and weekly MVP leaderboards, category-based team generation, and an interactive digital pitch — all running on a self-managed Kubernetes (k3s) pipeline with automated deployments.",
+      "Ruiru Titans turns weekly community football fixtures into an organized competition platform with automated league tables, Golden Boot, assists, and weekly MVP leaderboards, category-based team generation, and an interactive digital pitch — hosted on a self-managed Kubernetes (k3s) cluster that also serves muiruri.top with Argo CD GitOps auto-sync, Cloudflare edge TLS, and Prometheus + Blackbox Exporter + Grafana email alerting.",
     problem:
-      "Managing a 40–50 player recreational league across WhatsApp chats leads to disputed standings, unbalanced weekly teams, missing goal/assist stats, and manual table updates after every matchday.",
+      "Managing a 40–50 player recreational league across WhatsApp chats leads to disputed standings, unbalanced weekly teams, missing goal/assist stats, and manual table updates after every matchday — while hosting multiple web apps on separate cPanel/VPS plans adds unnecessary cost and operational toil.",
     constraints: [
-      "Must run reliably and cost-effectively on a Linux VPS without managed cloud Kubernetes pricing overhead.",
-      "Deployments need zero manual SSH file copying — every push should build, publish, and roll out cleanly with automatic HTTPS.",
-      "Mobile-first experience so players can check standings, lineups, and stats right from the pitch.",
+      "Must host multiple isolated production workloads (ruirutitans.com, muiruri.top, Grafana, Argo CD) reliably on a single Linux VPS without managed cloud Kubernetes control-plane overhead.",
+      "Deployments need zero manual SSH rollouts — every GitHub push should test, build, publish to GHCR, bump manifest image tags, and roll out cleanly via GitOps with automatic HTTPS.",
+      "End-to-end observability and proactive downtime alerting (external HTTPS + internal service health probes) within a strict VPS RAM/disk budget.",
     ],
     myContribution: [
-      "Designed and built the Django + React + PostgreSQL competition and analytics engine (automated standings recalculation, leaderboards, category-based team balancing, interactive pitch).",
-      "Containerized the application with Docker and engineered the Kubernetes (`k3s`) manifests, Traefik HTTPS ingress, and persistent volume storage on a Linux VPS.",
-      "Implemented the automated CI/CD pipeline using GitHub Actions and GitHub Container Registry (GHCR).",
+      "Designed and built the Django + React + MySQL competition and analytics engine (automated standings recalculation, leaderboards, category-based team balancing, interactive pitch).",
+      "Engineered the multi-namespace Kubernetes (`k3s`) cluster on a Linux VPS with Cloudflare Full (strict) Origin TLS, Traefik host-based routing, persistent volumes, and nightly database backup CronJobs.",
+      "Implemented full GitOps CI/CD: GitHub Actions tests and pushes versioned images to GHCR, bumps `k8s/` manifest tags automatically, and Argo CD (`selfHeal: true`, `prune: false`) syncs both `ruirutitans` and `portfolio` namespaces.",
+      "Deployed a tuned Helm observability stack (`kube-prometheus-stack` + `prometheus-blackbox-exporter`) with 15-day TSDB retention, external HTTPS and internal `/healthz` probes, Grafana dashboards, and Gmail SMTP email alerts.",
     ],
     solution: [
       "Automated league standings recalculation triggered from match results, eliminating manual spreadsheet updates.",
       "Dedicated Golden Boot, assists, and weekly MVP leaderboards plus category-based team generation for balanced matchdays.",
       "Interactive digital tactical pitch for visual lineup planning.",
-      "Cloud-native deployment pipeline: GitHub push → GitHub Actions build → GHCR image push → Kubernetes (`k3s`) rollout behind Traefik TLS.",
+      "Cloud-native GitOps pipeline: GitHub push → GitHub Actions CI & GHCR image push → automated manifest tag bump → Argo CD sync onto Kubernetes (`k3s`) behind Cloudflare Edge + Traefik TLS.",
+      "Dedicated `monitoring` namespace running Prometheus, Node Exporter, kube-state-metrics, Blackbox Exporter, and Grafana (`grafana.muiruri.top`) with automated email alerting on site downtime or resource pressure.",
     ],
     architectureSummary:
-      "GitHub Actions builds Docker images to GHCR and deploys onto a Linux VPS running Kubernetes (`k3s`), Traefik reverse proxy with HTTPS termination, Django/React workloads, and PostgreSQL with persistent storage.",
+      "Multi-namespace Kubernetes (`k3s`) platform on a single Linux VPS behind Cloudflare Edge (Full Strict Origin TLS) and Traefik host-based Ingress — running `ruirutitans` (Django/React/MySQL 8.0 + PVC), `portfolio` (Next.js static Nginx pods), `argocd` (GitOps auto-sync from GitHub Actions/GHCR), and `monitoring` (Prometheus, Blackbox Exporter, Grafana + Gmail SMTP alerting).",
     technicalDecisions: [
       {
-        decision: "Kubernetes (`k3s`) + Traefik on a Linux VPS",
+        decision: "Multi-namespace Kubernetes (`k3s`) + Traefik + Cloudflare Origin TLS on a single VPS",
         rationale:
-          "Delivers real Kubernetes orchestration, declarative manifests, rolling updates, and automatic HTTPS termination at a fraction of managed EKS control-plane cost for a community club.",
+          "Delivers real Kubernetes orchestration, namespace isolation, rolling updates, and 15-year zero-maintenance Origin TLS across multiple domains (`ruirutitans.com`, `muiruri.top`, `grafana.muiruri.top`, `argocd.muiruri.top`) on one VPS IP at a fraction of managed EKS cost.",
       },
       {
-        decision: "GitHub Actions → GHCR container pipeline",
+        decision: "GitHub Actions CI → GHCR → Argo CD GitOps pull-based deployment",
         rationale:
-          "Standardizes reproducible builds and decouples build compute from the production VPS.",
+          "Decouples build compute from the production VPS, keeps Git as the single source of truth for deployed image SHAs, and enables visual drift detection, self-healing, and one-click rollbacks.",
       },
       {
-        decision: "Server-side standings & leaderboard recalculation",
+        decision: "Tuned Helm `kube-prometheus-stack` + Blackbox Exporter + Grafana Unified Alerting",
         rationale:
-          "Keeping points, goal difference, and awards derived deterministically from match records prevents drift and disputes.",
+          "Disabling standalone Alertmanager and non-k3s control-plane scrapers while capping Prometheus TSDB retention keeps the full observability stack under ~700 MiB RAM while providing synthetic HTTPS uptime probes, node/cluster metrics, and Gmail SMTP alerts.",
       },
     ],
     reliabilityAndSecurity: [
-      "Automated HTTPS termination via Traefik ingress.",
-      "Persistent volume backing for PostgreSQL state across container restarts and rollouts.",
-      "Secret scanning configuration (`.gitguardian.yaml`) and environment-based configuration (`.env.example`).",
-      "Immutable container images versioned in GHCR for predictable rollbacks.",
+      "End-to-end HTTPS with Cloudflare Edge proxy + 15-year Cloudflare Origin Certificates (`Full (strict)`) terminated at Traefik.",
+      "Namespace isolation across `ruirutitans`, `portfolio`, `monitoring`, and `argocd`, with private GHCR `imagePullSecrets` and Kubernetes Secrets for credentials.",
+      "Persistent volume backing for MySQL 8.0 state plus nightly Kubernetes backup CronJobs, and `prune: false` GitOps safety guards.",
+      "Continuous 30s Blackbox Exporter HTTPS/health probes and Grafana Gmail SMTP alerts for downtime, disk, and memory thresholds.",
     ],
     outcomes: [
       {
@@ -358,43 +360,54 @@ export const projects: ProjectCaseStudy[] = [
         note: "Used live at ruirutitans.com for fixtures, standings, team generation, and leaderboards.",
       },
       {
-        label: "Deployment pipeline",
-        value: "Automated CI/CD",
-        note: "GitHub Actions → GHCR → Kubernetes (k3s) with Traefik HTTPS ingress.",
+        label: "GitOps & observability",
+        value: "Argo CD + Prometheus",
+        note: "Automated GitHub Actions → GHCR → Argo CD rollouts with Blackbox HTTPS probes and Grafana email alerts.",
+      },
+      {
+        label: "Multi-app VPS efficiency",
+        value: "4 namespaces / 1 VPS",
+        note: "Hosts ruirutitans.com, muiruri.top, Grafana, and Argo CD behind one Traefik IP with ~2 GB RAM headroom.",
       },
     ],
     outcomeCaveat:
-      "Single-VPS `k3s` deployment is intentionally sized for a community sports club (not a multi-region HA cluster), balancing operational simplicity and cost.",
+      "Single-VPS `k3s` deployment is intentionally sized for community and personal production workloads (not a multi-region HA cluster), balancing operational discipline, observability, and cost.",
     reflection: {
       challenge:
-        "Configuring persistent storage, Traefik ingress routing, and clean container image updates on a lightweight single-node `k3s` cluster.",
+        "Fitting multi-app workloads, MySQL, Prometheus/Grafana, and Argo CD cleanly onto a single VPS while eliminating Traefik TLS redirect loops, Grafana startup CPU throttling, and placeholder image sync conflicts.",
       lesson:
-        "Operating a real production workload on `k3s` teaches far more about ingress, probes, persistent volumes, and CI/CD discipline than toy cluster tutorials.",
+        "Operating a real multi-namespace `k3s` cluster with GitOps and synthetic probes teaches far more about ingress, resource limits, liveness probes, and safe rollbacks than toy cluster tutorials.",
       nextStep:
-        "Add automated off-host PostgreSQL backup verification and Prometheus/Grafana cluster dashboards.",
+        "Add Cloudflare Zero Trust Access in front of internal ops dashboards and automated off-host backup verification.",
     },
     stack: [
       "Python",
       "Django",
       "React",
-      "PostgreSQL",
+      "MySQL",
       "Docker",
       "Kubernetes (k3s)",
       "Traefik",
+      "Cloudflare",
+      "Argo CD (GitOps)",
+      "Helm",
+      "Prometheus",
+      "Blackbox Exporter",
+      "Grafana",
       "GitHub Actions",
       "GHCR",
     ],
     coverImage: {
       src: "/images/projects/ruirutitans-architecture.jpg",
-      alt: "Ruiru Titans cloud-native Kubernetes k3s deployment architecture diagram",
-      caption: "Ruiru Titans CI/CD and Kubernetes (k3s) deployment architecture.",
+      alt: "Kubernetes (k3s) GitOps and Observability architecture diagram showing GitHub Actions, GHCR, Argo CD, Cloudflare Edge, Traefik, ruirutitans, portfolio, Prometheus, Blackbox Exporter, and Grafana",
+      caption: "Multi-app Kubernetes (k3s) GitOps, Cloudflare TLS, and Prometheus/Blackbox/Grafana observability architecture.",
       kind: "architecture",
     },
     architectureDiagrams: [
       {
         src: "/images/projects/ruirutitans-architecture.jpg",
-        alt: "Ruiru Titans cloud-native deployment architecture showing GitHub Actions, GHCR, Traefik, k3s, and PostgreSQL",
-        caption: "End-to-end GitHub Actions, GHCR, Traefik, and Kubernetes (k3s) architecture.",
+        alt: "Kubernetes (k3s) GitOps and Observability architecture diagram showing GitHub Actions, GHCR, Argo CD, Cloudflare Edge, Traefik, ruirutitans, portfolio, Prometheus, Blackbox Exporter, and Grafana",
+        caption: "Production multi-namespace k3s platform powering ruirutitans.com and muiruri.top with Argo CD GitOps and Prometheus/Blackbox/Grafana monitoring.",
         kind: "architecture",
       },
     ],

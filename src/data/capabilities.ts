@@ -61,16 +61,16 @@ export const capabilities: CapabilityItem[] = [
   },
   {
     id: "cloud-devops-k8s",
-    title: "AWS Cloud Architecture, Containers & CI/CD",
+    title: "AWS Cloud Architecture, Kubernetes GitOps & Observability",
     summary:
-      "Provisioning secure AWS environments with Terraform and CloudFormation, containerizing workloads with Docker and Kubernetes (`k3s`), and automating delivery via GitHub Actions.",
+      "Provisioning secure AWS environments with Terraform and CloudFormation, operating multi-app Kubernetes (`k3s`) clusters with Argo CD GitOps, Helm, Traefik, Cloudflare TLS, and Prometheus/Blackbox/Grafana alerting.",
     businessValue:
-      "Provides predictable deployments, clean network isolation, and fast recovery when infrastructure changes.",
+      "Provides predictable zero-downtime deployments, namespace isolation, instant rollbacks, and proactive downtime alerts.",
     evidenceProjects: [
       {
         name: "Ruiru Titans",
         slug: "ruiru-titans",
-        proof: "Production Docker + Kubernetes (`k3s`) + Traefik HTTPS + GitHub Actions/GHCR pipeline.",
+        proof: "Multi-namespace k3s cluster (`ruirutitans.com` + `muiruri.top`) with Argo CD GitOps, Cloudflare Full (strict) TLS, and Prometheus/Blackbox/Grafana email alerts.",
       },
       {
         name: "AWS Cloud, IaC & Observability",
@@ -78,7 +78,7 @@ export const capabilities: CapabilityItem[] = [
         proof: "Multi-AZ VPC/ALB/ASG/RDS in Terraform & CloudFormation with CloudWatch/SNS and Prometheus/Grafana.",
       },
     ],
-    technologies: ["AWS (EC2, RDS, VPC, ALB, ASG)", "Terraform", "CloudFormation", "Docker", "Kubernetes (k3s)", "GitHub Actions", "Traefik", "Prometheus & Grafana"],
+    technologies: ["AWS (EC2, RDS, VPC, ALB, ASG)", "Terraform", "CloudFormation", "Docker", "Kubernetes (k3s)", "Helm", "Argo CD (GitOps)", "GitHub Actions", "Traefik & Cloudflare", "Prometheus, Blackbox & Grafana"],
   },
 ];
 
