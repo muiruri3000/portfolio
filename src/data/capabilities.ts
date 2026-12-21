@@ -41,7 +41,7 @@ export const capabilities: CapabilityItem[] = [
         proof: "Streamable HTTP MCP gateway (`/api/mcp/`), scoped API keys, and Gemini assistant orchestration.",
       },
     ],
-    technologies: ["Model Context Protocol (MCP)", "LLM APIs", "Gemini API", "Deterministic Grounding", "HMAC Auth"],
+    technologies: ["Model Context Protocol (MCP)", "LLM APIs", "Gemini API", "Deterministic Grounding", "HMAC Auth", "OpenTelemetry GenAI", "AI Golden Evals"],
   },
   {
     id: "payments-automation",
@@ -63,14 +63,14 @@ export const capabilities: CapabilityItem[] = [
     id: "cloud-devops-k8s",
     title: "AWS Cloud Architecture, Kubernetes GitOps & Observability",
     summary:
-      "Provisioning secure AWS environments with Terraform and CloudFormation, operating multi-app Kubernetes (`k3s`) clusters with Argo CD GitOps, Helm, Traefik, Cloudflare TLS, and Prometheus/Blackbox/Grafana alerting.",
+      "Provisioning secure AWS environments with Terraform and CloudFormation, operating multi-app Kubernetes (`k3s`) clusters with Argo CD GitOps, Helm, Traefik, Cloudflare TLS, and full-pillar observability (Prometheus, Grafana, Blackbox Exporter, capped Loki/Promtail logging, and OpenTelemetry).",
     businessValue:
-      "Provides predictable zero-downtime deployments, namespace isolation, instant rollbacks, and proactive downtime alerts.",
+      "Provides predictable zero-downtime deployments, namespace isolation, instant rollbacks, centralized log/metric/trace visibility, and proactive downtime and AI-grounding alerts.",
     evidenceProjects: [
       {
         name: "Ruiru Titans",
         slug: "ruiru-titans",
-        proof: "Multi-namespace k3s cluster (`ruirutitans.com` + `muiruri.top`) with Argo CD GitOps, Cloudflare Full (strict) TLS, and Prometheus/Blackbox/Grafana email alerts.",
+        proof: "Multi-namespace k3s cluster (`ruirutitans.com` + `muiruri.top`) with Argo CD GitOps, Cloudflare Full (strict) TLS, Prometheus/Blackbox/Loki/Grafana alerting, and plug-and-play multi-app AI observability.",
       },
       {
         name: "AWS Cloud, IaC & Observability",
@@ -78,7 +78,7 @@ export const capabilities: CapabilityItem[] = [
         proof: "Multi-AZ VPC/ALB/ASG/RDS in Terraform & CloudFormation with CloudWatch/SNS and Prometheus/Grafana.",
       },
     ],
-    technologies: ["AWS (EC2, RDS, VPC, ALB, ASG)", "Terraform", "CloudFormation", "Docker", "Kubernetes (k3s)", "Helm", "Argo CD (GitOps)", "GitHub Actions", "Traefik & Cloudflare", "Prometheus, Blackbox & Grafana"],
+    technologies: ["AWS (EC2, RDS, VPC, ALB, ASG)", "Terraform", "CloudFormation", "Docker", "Kubernetes (k3s)", "Helm", "Argo CD (GitOps)", "GitHub Actions", "Traefik & Cloudflare", "Prometheus, Loki & Grafana", "OpenTelemetry"],
   },
 ];
 
