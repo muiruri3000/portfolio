@@ -412,6 +412,12 @@ export const projects: ProjectCaseStudy[] = [
         caption: "Production multi-namespace k3s platform powering ruirutitans.com and muiruri.top with Argo CD GitOps and Prometheus/Blackbox/Grafana monitoring.",
         kind: "architecture",
       },
+      {
+        src: "/images/projects/k3s-ai-observability-logging.jpg",
+        alt: "Multi-App AI Observability and Capped Centralized Logging architecture diagram showing cross-namespace Prometheus ServiceMonitor auto-discovery, Promtail DaemonSet, Grafana Loki 7d/3Gi retention, OpenTelemetry tracing, and CI Golden Evals",
+        caption: "Shared multi-app Kubernetes (k3s) AI observability & resource-capped Loki/Promtail centralized logging platform.",
+        kind: "architecture",
+      },
     ],
     screenshots: [
       {
