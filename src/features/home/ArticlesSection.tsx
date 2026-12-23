@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, BookOpen, Calendar, Linkedin } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, BookOpen, Calendar, Clock, Linkedin } from "lucide-react";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { Badge } from "@/components/ui/badge";
 import { articles } from "@/data/articles";
@@ -10,6 +11,7 @@ import type { ArticlePlatform } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 
 const platformBadgeStyles: Record<ArticlePlatform, string> = {
+  "Engineering Note": "border-[#0078ff]/25 bg-[#0078ff]/10 text-[#0078ff]",
   LinkedIn: "border-[#0A66C2]/25 bg-[#0A66C2]/10 text-[#0A66C2]",
   Medium: "border-neutral-800/20 bg-neutral-900/10 text-neutral-900",
   "Dev.to": "border-neutral-800/20 bg-neutral-900/10 text-neutral-900",
@@ -69,71 +71,96 @@ export function ArticlesSection() {
 
         {visibleArticles.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {visibleArticles.map((article) => (
-              <article
-                key={article.id}
-                className="group flex h-full flex-col justify-between rounded-[14px] border-b-[4px] border-white bg-white p-6 shadow-devfolio transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0078ff] hover:shadow-devfolio-card"
-              >
-                <div className="space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                        platformBadgeStyles[article.platform]
+            {visibleArticles.map((article) => {
+              const isInternal = article.url.startsWith("/");
+              return (
+                <article
+                  key={article.id}
+                  className="group flex h-full flex-col justify-between rounded-[14px] border-b-[4px] border-white bg-white p-6 shadow-devfolio transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0078ff] hover:shadow-devfolio-card"
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                          platformBadgeStyles[article.platform]
+                        )}
+                      >
+                        {article.platform}
+                      </span>
+                      <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{article.publishedDate}</span>
+                        </span>
+                        {article.readTime && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{article.readTime}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="font-display text-lg font-bold leading-snug text-heading transition-colors group-hover:text-[#0078ff]">
+                      {isInternal ? (
+                        <Link href={article.url}>{article.title}</Link>
+                      ) : (
+                        <a
+                          href={article.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {article.title}
+                        </a>
                       )}
-                    >
-                      {article.platform}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{article.publishedDate}</span>
-                    </span>
+                    </h3>
+
+                    {article.summary && (
+                      <p className="text-sm leading-relaxed text-foreground">
+                        {article.summary}
+                      </p>
+                    )}
                   </div>
 
-                  <h3 className="font-display text-lg font-bold leading-snug text-heading transition-colors group-hover:text-[#0078ff]">
-                    <a
-                      href={article.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {article.title}
-                    </a>
-                  </h3>
+                  <div className="mt-5 space-y-3 border-t border-border/70 pt-4">
+                    {article.tags && article.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {article.tags.map((tag) => (
+                          <Badge
+                            key={tag}
+                            variant="outline"
+                            className="font-mono text-[11px]"
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
 
-                  {article.summary && (
-                    <p className="text-sm leading-relaxed text-foreground">
-                      {article.summary}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-5 space-y-3 border-t border-border/70 pt-4">
-                  {article.tags && article.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {article.tags.map((tag) => (
-                        <Badge
-                          key={tag}
-                          variant="outline"
-                          className="font-mono text-[11px]"
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-
-                  <a
-                    href={article.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
-                  >
-                    <span>Read on {article.platform}</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            ))}
+                    {isInternal ? (
+                      <Link
+                        href={article.url}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
+                      >
+                        <span>Read article</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <a
+                        href={article.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
+                      >
+                        <span>Read on {article.platform}</span>
+                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="mx-auto max-w-2xl rounded-lg bg-white p-8 text-center shadow-devfolio">

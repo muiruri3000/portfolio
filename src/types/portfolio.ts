@@ -117,6 +117,7 @@ export interface AudiencePathway {
 }
 
 export type ArticlePlatform =
+  | "Engineering Note"
   | "LinkedIn"
   | "Medium"
   | "Dev.to"
@@ -124,12 +125,25 @@ export type ArticlePlatform =
   | "Hashnode"
   | "External";
 
+export interface ArticleSection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: { label?: string; text: string }[];
+  code?: {
+    filename?: string;
+    content: string;
+  };
+  callout?: string;
+}
+
 export interface ExternalArticle {
   id: string;
   title: string;
   platform: ArticlePlatform;
   url: string;
   publishedDate: string;
+  readTime?: string;
   summary?: string;
   tags?: string[];
+  sections?: ArticleSection[];
 }

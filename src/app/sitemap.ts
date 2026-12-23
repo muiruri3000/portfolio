@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { articles } from "@/data/articles";
 import { projects } from "@/data/projects";
 import { getSiteUrl } from "@/lib/utils";
 
@@ -22,5 +23,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...projectRoutes];
+  const articleRoutes = articles
+    .filter((article) => article.url.startsWith("/"))
+    .map((article) => ({
+      url: `${baseUrl}${article.url}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    }));
+
+  return [...staticRoutes, ...projectRoutes, ...articleRoutes];
 }
