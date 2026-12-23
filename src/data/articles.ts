@@ -58,6 +58,20 @@ export default nextConfig;`,
         ],
         callout:
           "Result: A single git push origin main now deploys simultaneously to AWS Amplify Gen 3 and triggers GitHub Actions → GHCR → Argo CD on my k3s VPS.",
+        images: [
+          {
+            src: "/images/articles/amplify-gen3-deployment-succeeded.png",
+            alt: "AWS Amplify Gen 3 production deployment succeeded in 1 minute 3 seconds with Active status and Instant rollback",
+            caption:
+              "AWS Amplify Gen 3 production deployment succeeded in 1m 3s directly from the shared main branch, with instant rollback enabled.",
+          },
+          {
+            src: "/images/articles/amplify-gen3-live-site.jpg",
+            alt: "Joseph Muiruri portfolio live on AWS Amplify Gen 3 domain portfolio2.ubya1a.amplify.app",
+            caption:
+              "Live Next.js portfolio served via AWS Amplify Gen 3 (portfolio2.ubya1a.amplify.app) from the same main branch deployed to k3s.",
+          },
+        ],
       },
       {
         heading: "2. Practical Benefits of AWS Amplify",
@@ -81,6 +95,14 @@ export default nextConfig;`,
           {
             label: "Git-Native CI/CD & Branch Previews:",
             text: "Push to main auto-deploys, and feature branches or PRs can spin up isolated preview URLs before merging.",
+          },
+        ],
+        images: [
+          {
+            src: "/images/articles/amplify-gen3-monitoring.png",
+            alt: "AWS Amplify Gen 3 built-in Monitoring dashboard displaying Requests, 4xx error rate, 5xx error rate, and Latency TTFB charts",
+            caption:
+              "Out-of-the-box AWS Amplify Gen 3 Monitoring dashboard tracking Requests, 4xx/5xx error rates, and TTFB latency with zero extra setup.",
           },
         ],
       },

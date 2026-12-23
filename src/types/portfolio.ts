@@ -125,6 +125,12 @@ export type ArticlePlatform =
   | "Hashnode"
   | "External";
 
+export interface ArticleImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface ArticleSection {
   heading: string;
   paragraphs?: string[];
@@ -133,6 +139,7 @@ export interface ArticleSection {
     filename?: string;
     content: string;
   };
+  images?: ArticleImage[];
   callout?: string;
 }
 

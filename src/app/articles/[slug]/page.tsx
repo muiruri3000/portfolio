@@ -152,6 +152,30 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   {section.callout}
                 </div>
               )}
+
+              {section.images && section.images.length > 0 && (
+                <div className="space-y-5 pt-2">
+                  {section.images.map((img) => (
+                    <figure
+                      key={img.src}
+                      className="overflow-hidden rounded-xl border border-border bg-slate-50 shadow-sm"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        className="w-full h-auto block"
+                        loading="lazy"
+                      />
+                      {img.caption && (
+                        <figcaption className="border-t border-border bg-white px-4 py-2.5 text-xs text-muted-foreground">
+                          {img.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              )}
             </section>
           ))}
         </div>
