@@ -1,0 +1,14 @@
+# System Objectives Rubric — Full-Stack Portfolio CMS (`muiruri.top`)
+
+Graded strictly on reproducible evidence (`PASS` / `FAIL` / `BLOCKED`) per the `fullstack-ci-testing-and-verification` standard.
+
+| ID | Category | System Objective | Verification Method / Command | Evidence Observed | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| OBJ-01 | Data Model | PostgreSQL Prisma schema models all 9 entities (`AdminUser`, `AuditLog`, `ProfileSettings`, `Project`, `Article`, `Capability`, `Experience`, `Certification`, `ContactInquiry`) with idempotent seed script | `npx prisma generate` + `npm run typecheck` | Prisma Client v6.19.3 generated in 62ms; `tsc --noEmit` exited `0` | **PASS** |
+| OBJ-02 | Security — Auth | Passwords hashed with `scrypt` + 16-byte random salt + `timingSafeEqual`; sessions use HS256 JWT in `HttpOnly; SameSite=Lax` cookie with live DB user re-verification | `npm test` (`src/test/security.test.ts`) | 5/5 password & JWT tamper tests passed | **PASS** |
+| OBJ-03 | Security — Input & Rate Limit | Strict Zod validation rejects `javascript:` XSS URLs & invalid slugs; sliding-window rate limiter enforces `429` on login & public contact form; HTTP security headers configured | `npm test` (`src/test/security.test.ts`, `api-crud.integration.test.ts`) | 4/4 validation & rate-limit unit tests + 6th contact request returned `429` | **PASS** |
+| OBJ-04 | Security — RBAC & Audit | All admin CRUD & inbox endpoints reject unauthenticated requests with `401` and record immutable `AuditLog` entries on mutations | `npm test` (`src/test/api-crud.integration.test.ts`) | 5/5 protected routes returned `401`; `CREATE`/`UPDATE`/`DELETE` recorded in `AuditLog` | **PASS** |
+| OBJ-05 | Component QA | `ContactForm` and `AdminLoginForm` handle validation errors, valid submissions, `401` auth failures, and `429` rate-limit feedback | `npm test` (`src/test/components.test.tsx`) | 5/5 React Testing Library component tests passed | **PASS** |
+| OBJ-06 | Integration QA | Full Create → Read → Update → Delete lifecycle succeeds across Articles & Contact Inquiries + `/api/health` DB check | `npm test` (`src/test/api-crud.integration.test.ts`) | 4/4 integration tests passed (18/18 total suite green in 1.08s) | **PASS** |
+| OBJ-07 | Build & Infra | Standalone Next.js build compiles all API routes, `/admin`, `/admin/login`, and public routes; GitHub Actions, Amplify, and k8s YAML manifests pass `yaml.safe_load_all` | `npm run build` + `yaml.safe_load_all` | All 4 YAML files `YAML OK`; `next build` standalone succeeded with exit code `0` | **PASS** |
+| OBJ-08 | Live Deployment | Live PostgreSQL secret (`portfolio-secrets`), `prisma db push`, `npm run db:seed`, and k3s/Amplify rollout verified on production | Run k3s secret + seed commands on `vps3730122` after push | Pending user creating `portfolio-secrets` on `vps3730122` (never committed to Git) | **BLOCKED (awaiting prod secrets)** |

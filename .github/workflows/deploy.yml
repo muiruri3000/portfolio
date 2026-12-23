@@ -1,4 +1,4 @@
-name: Build, Push & Update GitOps Manifest
+name: Test, Build, Push & Update GitOps Manifest
 
 on:
   push:
@@ -15,7 +15,37 @@ permissions:
   packages: write
 
 jobs:
+  test:
+    name: Typecheck, Component & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Component, Security & Integration Tests
+        run: npm test
+
+      - name: Verify Production Build
+        run: npm run build
+
   build-and-push:
+    name: Build, Push & GitOps Bump
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -35,7 +65,6 @@ jobs:
           push: true
           build-args: |
             NEXT_PUBLIC_SITE_URL=https://muiruri.top
-            NEXT_PUBLIC_CONTACT_ENDPOINT=${{ vars.NEXT_PUBLIC_CONTACT_ENDPOINT || '' }}
           tags: |
             ghcr.io/muiruri3000/portfolio:${{ github.sha }}
             ghcr.io/muiruri3000/portfolio:latest

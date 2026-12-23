@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+}
+
+model ProfileSettings {
+  id                String   @id @default("default")
+  name              String
+  fullName          String
+  headline          String
+  subheadline       String
+  location          String
+  availability      String
+  email             String
+  githubUrl         String
+  linkedinUrl       String
+  cvPath            String
+  targetRoles       Json     @default("[]")
+  bioParagraphs     Json     @default("[]")
+  workingPrinciples Json     @default("[]")
+  updatedAt         DateTime @updatedAt
+}
+
+model Project {
+  id                           String   @id @default(cuid())
+  slug                         String   @unique
+  name                         String
+  shortTitle                   String
+  tagline                      String
+  status                       String   @default("Production")
+  category                     String
+  timeframe                    String
+  audience                     String
+  featured                     Boolean  @default(false)
+  liveUrl                      String?
+  liveLabel                    String?
+  repoUrl                      String?
+  summaryPlain                 String
+  problem                      String
+  constraints                  Json     @default("[]")
+  myContribution               Json     @default("[]")
+  solution                     Json     @default("[]")
+  architectureSummary          String
+  technicalDecisions           Json     @default("[]")
+  aiAndIntegrations            Json?
+  reliabilityAndSecurity       Json     @default("[]")
+  outcomes                     Json     @default("[]")
+  outcomeCaveat                String?
+  reflection                   Json
+  stack                        Json     @default("[]")
+  coverImage                   Json
+  architectureDiagrams         Json     @default("[]")
+  screenshots                  Json     @default("[]")
+  useCustomArchitectureDiagram String?
+  relatedSlugs                 Json     @default("[]")
+  sortOrder                    Int      @default(0)
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  platform      String   @default("Engineering Note")
+  url           String
+  publishedDate String
+  readTime      String?
+  summary       String?
+  tags          Json     @default("[]")
+  sections      Json?
+  published     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+model Capability {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  summary          String
+  businessValue    String
+  evidenceProjects Json     @default("[]")
+  technologies     Json     @default("[]")
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Experience {
+  id           String   @id @default(cuid())
+  role         String
+  organization String
+  period       String
+  summary      String
+  highlights   Json     @default("[]")
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Certification {
+  id        String   @id @default(cuid())
+  name      String
+  issuer    String
+  year      String
+  badgeSrc  String?
+  focus     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model ContactInquiry {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  organization String?
+  intent       String   @default("general")
+  message      String
+  status       String   @default("NEW")
+  notes        String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}

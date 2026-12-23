@@ -1,29 +1,46 @@
-# Stage 1: Build static Next.js export
+# Stage 1: Install dependencies & build full-stack Next.js standalone server
 FROM node:20-alpine AS builder
 WORKDIR /app
 
+RUN apk add --no-cache openssl libc6-compat
+
 COPY package.json package-lock.json ./
+COPY prisma ./prisma
 RUN npm ci
 
 COPY . .
 
 ARG NEXT_PUBLIC_SITE_URL=https://muiruri.top
-ARG NEXT_PUBLIC_CONTACT_ENDPOINT=""
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
-ENV NEXT_PUBLIC_CONTACT_ENDPOINT=${NEXT_PUBLIC_CONTACT_ENDPOINT}
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_OUTPUT=export
 
-RUN npm run build
+RUN npx prisma generate && npm run build
 
-# Stage 2: Serve static files with lightweight nginx
-FROM nginx:1.27-alpine AS runner
+# Stage 2: Minimal non-root Node.js production runtime
+FROM node:20-alpine AS runner
+WORKDIR /app
 
-RUN rm -rf /usr/share/nginx/html/*
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/out /usr/share/nginx/html
+RUN apk add --no-cache openssl libc6-compat wget && \
+    addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
 
-EXPOSE 80
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1/healthz || exit 1
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+
+USER nextjs
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+
+CMD ["node", "server.js"]

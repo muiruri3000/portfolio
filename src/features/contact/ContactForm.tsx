@@ -29,7 +29,17 @@ export function ContactForm() {
   const [status, setStatus] = React.useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [feedback, setFeedback] = React.useState<string>("");
 
-  const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
+  const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "/api/contact";
+
+  function mapIntent(raw: string): "hire" | "partner" | "client" | "general" {
+    const lower = raw.toLowerCase();
+    if (lower.includes("hir") || lower.includes("role")) return "hire";
+    if (lower.includes("partner") || lower.includes("collab")) return "partner";
+    if (lower.includes("client") || lower.includes("business") || lower.includes("project")) {
+      return "client";
+    }
+    return "general";
+  }
 
   function validate(): boolean {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
@@ -49,19 +59,6 @@ export function ContactForm() {
     if (form.website.trim() !== "") return; // Honeypot spam guard
     if (!validate()) return;
 
-    if (!endpoint) {
-      const subject = encodeURIComponent(`[Portfolio — ${form.intent}] from ${form.name}`);
-      const body = encodeURIComponent(
-        `Name: ${form.name}\nEmail: ${form.email}\nTopic: ${form.intent}\n\n${form.message}`
-      );
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-      setStatus("sent");
-      setFeedback(
-        "Your email client has been opened with a pre-filled draft. You can also email me directly using the address on this page."
-      );
-      return;
-    }
-
     try {
       setStatus("submitting");
       const response = await fetch(endpoint, {
@@ -73,17 +70,23 @@ export function ContactForm() {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
-          intent: form.intent,
+          intent: mapIntent(form.intent),
           message: form.message.trim(),
         }),
       });
 
       if (!response.ok) {
-        throw new Error("Submission failed");
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setStatus("error");
+        setFeedback(
+          data.error ||
+            `Unable to submit right now. Please email ${profile.email} directly so your message is not missed.`
+        );
+        return;
       }
 
       setStatus("sent");
-      setFeedback("Thank you — your enquiry has been sent. I will reply directly via email.");
+      setFeedback("Thank you — your enquiry has been saved. I will reply directly via email.");
       setForm(initialState);
     } catch {
       setStatus("error");

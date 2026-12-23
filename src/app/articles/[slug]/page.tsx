@@ -3,27 +3,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { articles } from "@/data/articles";
-import { profile } from "@/data/profile";
+import { getArticlesData, getProfileData } from "@/lib/content";
 import { getSiteUrl } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
-}
-
-const internalArticles = articles.filter(
-  (article) => article.url.startsWith("/") && article.sections && article.sections.length > 0
-);
-
-export function generateStaticParams() {
-  return internalArticles.map((article) => ({ slug: article.id }));
 }
 
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = internalArticles.find((item) => item.id === slug);
+  const [allArticles, profile] = await Promise.all([
+    getArticlesData(),
+    getProfileData(),
+  ]);
+  const article = allArticles.find((item) => item.id === slug);
 
   if (!article) {
     return { title: "Article Not Found" };
@@ -46,7 +43,11 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = internalArticles.find((item) => item.id === slug);
+  const [allArticles, profile] = await Promise.all([
+    getArticlesData(),
+    getProfileData(),
+  ]);
+  const article = allArticles.find((item) => item.id === slug);
 
   if (!article || !article.sections) {
     notFound();
