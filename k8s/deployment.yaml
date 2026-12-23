@@ -24,7 +24,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: portfolio
-          image: ghcr.io/muiruri3000/portfolio:074121fee7a203a6413c1035a583e6fe862ea181
+          image: ghcr.io/muiruri3000/portfolio:cf3eb0933b51da87c52d9857f40ba0d88d7a371f
           imagePullPolicy: Always
           ports:
             - name: http
