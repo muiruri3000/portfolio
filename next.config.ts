@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const isStaticExport = process.env.NEXT_OUTPUT === "export";
+
 const nextConfig: NextConfig = {
-  output: "export",
+  output: isStaticExport ? "export" : "standalone",
   trailingSlash: true,
   images: {
     unoptimized: true,
