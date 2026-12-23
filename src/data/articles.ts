@@ -7,6 +7,63 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "k3s-npm-ci-traefik-postmortem",
+    title:
+      "Production Postmortem: How One npm ci Took Down Every Site on My k3s VPS (and the 30-Second Recovery)",
+    platform: "Engineering Note",
+    url: "/articles/k3s-npm-ci-traefik-postmortem",
+    publishedDate: "Dec 2026",
+    readTime: "2 min read",
+    summary:
+      "What happened when running npm ci directly on a 5.3 GiB single-VPS k3s cluster maxed out swap, knocked Traefik into CrashLoopBackOff across all hosted sites, and how we recovered cleanly in 30 seconds.",
+    tags: ["Kubernetes (k3s)", "Traefik", "Postmortem", "Linux Ops", "DevOps"],
+    sections: [
+      {
+        heading: "What I Was Trying to Do",
+        paragraphs: [
+          "I was upgrading my portfolio (muiruri.top) from a static Next.js site into a full-stack Next.js + Prisma + PostgreSQL application with an authenticated /admin CMS on my single-node k3s VPS — and needed to push the schema and seed the new database.",
+        ],
+      },
+      {
+        heading: "The Process",
+        paragraphs: [
+          "I deployed a lightweight postgres:16-alpine pod in the portfolio namespace, shipped the new Node 22 standalone container via GitHub Actions → GHCR → Argo CD, and ran npm ci && npx prisma db push && npm run db:seed directly on the VPS host over kubectl port-forward.",
+        ],
+      },
+      {
+        heading: "The Snag Hit",
+        paragraphs: [
+          "Running npm ci directly on a 5.3 GiB VPS already hosting 4 production namespaces (ruirutitans, portfolio, monitoring, and argocd) spiked memory and maxed out swap (511Mi / 511Mi). Under memory pressure, Traefik (the cluster's Ingress controller) dropped into CrashLoopBackOff — instantly taking down every site on the server (muiruri.top, ruirutitans.com, and grafana.muiruri.top).",
+        ],
+      },
+      {
+        heading: "The Correction",
+        bullets: [
+          {
+            label: "Stop the memory hog:",
+            text: "Killed the host npm process (pkill -f npm) and removed /root/portfolio/node_modules.",
+          },
+          {
+            label: "Verify root cause:",
+            text: "Inspected kubectl logs -n kube-system -l app.kubernetes.io/name=traefik --previous to confirm a memory-pressure crash rather than a bad Ingress config.",
+          },
+          {
+            label: "Restore Ingress cleanly:",
+            text: "Ran kubectl rollout restart deploy/traefik -n kube-system.",
+          },
+        ],
+      },
+      {
+        heading: "The Result & Takeaway",
+        paragraphs: [
+          "Traefik rolled out cleanly in seconds and every site came right back online with zero data loss.",
+        ],
+        callout:
+          "Golden rule of single-VPS Kubernetes: Never run npm ci or heavy builds directly on the production node. Keep builds inside CI (GitHub Actions) and run database migrations/seeds via lightweight pre-built scripts or direct SQL so a one-off admin task can never starve your ingress controller.",
+      },
+    ],
+  },
+  {
     id: "dual-deploying-nextjs-aws-amplify-gen3-k3s",
     title:
       "Dual-Deploying Next.js to AWS Amplify Gen 3 & Self-Managed Kubernetes (k3s): Architecture, Costs & Real Lessons",
