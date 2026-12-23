@@ -75,6 +75,10 @@ export default nextConfig;`,
             text: "OpenNext + AWS Lambda supports prerendered static pages alongside SSR, API routes, and middleware without running a 24/7 Node server.",
           },
           {
+            label: "Built-In Monitoring, Logging & Cost Visibility:",
+            text: "Out-of-the-box CloudWatch metrics (requests, 4xx/5xx error rates, latency, bytes transferred), build and SSR compute logs in CloudWatch Logs, and native AWS Cost Explorer + AWS Budgets billing alerts — no need to deploy and maintain Prometheus, Grafana, or log pipelines just to see what is happening.",
+          },
+          {
             label: "Git-Native CI/CD & Branch Previews:",
             text: "Push to main auto-deploys, and feature branches or PRs can spin up isolated preview URLs before merging.",
           },
@@ -104,7 +108,7 @@ export default nextConfig;`,
           },
         ],
         callout:
-          "Cost guardrail: Always create a $5/month AWS Budget email alert in AWS Billing so metered CDN egress never surprises you.",
+          "Built-in cost & health guardrails: AWS Amplify integrates directly with CloudWatch monitoring/logs and AWS Cost Explorer + AWS Budgets, so setting a $5/month budget email alert takes two minutes and keeps metered egress completely predictable.",
       },
       {
         heading: "4. Key Lessons Learned",
