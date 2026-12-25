@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync } from "crypto";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -14,23 +14,25 @@ function hashPassword(password) {
 }
 
 async function main() {
-  // 1. Apply idempotent schema DDL from prisma/init.sql
-  const sql = readFileSync("./prisma/init.sql", "utf8");
-  const statements = sql
-    .split(";")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith("--") || s.includes("CREATE "));
+  // 1. Apply idempotent schema DDL from prisma/init.sql if present in container
+  if (existsSync("./prisma/init.sql")) {
+    const sql = readFileSync("./prisma/init.sql", "utf8");
+    const statements = sql
+      .split(";")
+      .map((s) => s.trim())
+      .filter((s) => (s.length > 0 && !s.startsWith("--")) || s.includes("CREATE "));
 
-  for (const stmt of statements) {
-    const cleaned = stmt
-      .split("\n")
-      .filter((line) => !line.trim().startsWith("--"))
-      .join("\n")
-      .trim();
-    if (!cleaned) continue;
-    await prisma.$executeRawUnsafe(cleaned);
+    for (const stmt of statements) {
+      const cleaned = stmt
+        .split("\n")
+        .filter((line) => !line.trim().startsWith("--"))
+        .join("\n")
+        .trim();
+      if (!cleaned) continue;
+      await prisma.$executeRawUnsafe(cleaned);
+    }
+    console.log("Schema tables ensured via prisma/init.sql.");
   }
-  console.log("Schema tables ensured via prisma/init.sql.");
 
   // 2. Ensure AdminUser from environment variables
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
