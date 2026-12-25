@@ -7,6 +7,72 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "alpine-musl-ndots-k3s-dns-debugging",
+    title:
+      "Why My Next.js App Couldn't Find Postgres on k3s (Even Though Both Were Running): The Alpine ndots:5 DNS Trap",
+    platform: "Engineering Note",
+    url: "/articles/alpine-musl-ndots-k3s-dns-debugging",
+    publishedDate: "Dec 2026",
+    readTime: "3 min read",
+    summary:
+      "A plain-language incident report on upgrading muiruri.top to a full-stack PostgreSQL CMS, tracking down why Prisma failed to reach an otherwise healthy Postgres pod, and the 4-line Kubernetes DNS fix that solved it.",
+    tags: ["Kubernetes (k3s)", "Alpine Linux", "DNS", "Prisma", "PostgreSQL", "Debugging"],
+    sections: [
+      {
+        heading: "What I Was Trying to Achieve",
+        paragraphs: [
+          "I was upgrading my portfolio (muiruri.top) from a static website into a full-stack Next.js + Prisma + PostgreSQL application with an authenticated /admin CMS supporting full Create, Read, Update, and Delete (CRUD) operations for projects, articles, profile details, and a contact inquiries inbox.",
+        ],
+      },
+      {
+        heading: "The Problem",
+        paragraphs: [
+          "Both the Next.js web pod and the PostgreSQL pod were running cleanly in the same Kubernetes namespace, and testing a direct TCP connection to PostgreSQL's internal ClusterIP (10.43.56.88:5432) succeeded immediately.",
+          "Yet every time Prisma tried to connect using the standard Kubernetes service address (portfolio-postgres-svc.portfolio.svc.cluster.local:5432), it failed with Can't reach database server and ENOTFOUND — and /api/health reported database: unreachable.",
+        ],
+      },
+      {
+        heading: "The Root Cause (In Plain Language)",
+        paragraphs: [
+          "By default, Kubernetes configures every container's /etc/resolv.conf with options ndots:5 — meaning any web address with fewer than 5 dots is treated as an incomplete name, so the container appends every search domain in the list before trying the address directly.",
+          "My VPS host injected three ISP search domains (is.cc, trouble-free.net, interserver.net) into that search list. Because portfolio-postgres-svc.portfolio.svc.cluster.local has 4 dots (less than 5), Alpine Linux's musl DNS resolver queried all of those ISP search domains in parallel. When one of them failed, musl aborted the entire lookup with ENOTFOUND — even though CoreDNS knew the exact IP address all along (which we proved by calling dns.resolve4 directly and getting 10.43.56.88 immediately).",
+        ],
+      },
+      {
+        heading: "The Eventual Solution",
+        paragraphs: [
+          "We made two clean, permanent fixes:",
+        ],
+        bullets: [
+          {
+            label: "Lowered ndots from 5 to 2 in k8s/deployment.yaml:",
+            text: "Added dnsConfig.options with ndots: \"2\" so any hostname with 2 or more dots (including every internal Kubernetes service FQDN) is resolved directly by CoreDNS without ever touching the VPS's ISP search domains.",
+          },
+          {
+            label: "Allowed internal k3s pod-to-service routing in UFW & separated health probes:",
+            text: "Added internal ufw route allow rules for 10.42.0.0/16 -> 10.43.0.0/16, pointed Kubernetes liveness probes at a fast process-only /healthz/ route, and bundled a lightweight zero-RAM seed script directly inside the container.",
+          },
+        ],
+        code: {
+          filename: "k8s/deployment.yaml",
+          content: `spec:
+  dnsConfig:
+    options:
+      - name: ndots
+        value: "2"`,
+        },
+      },
+      {
+        heading: "The Effect",
+        paragraphs: [
+          "The moment Argo CD rolled out the 4-line dnsConfig update, Prisma resolved PostgreSQL instantly, the schema and admin account seeded in under one second using ~20 MB of RAM, and https://muiruri.top/api/health/ flipped to {\"status\":\"ok\",\"database\":\"connected\"}.",
+        ],
+        callout:
+          "Takeaway: Whenever an Alpine Linux container on Kubernetes fails DNS lookups while direct IP connections succeed, inspect /etc/resolv.conf and set dnsConfig ndots: 2 — it eliminates both mysterious ENOTFOUND errors and wasted DNS round-trips.",
+      },
+    ],
+  },
+  {
     id: "k3s-npm-ci-traefik-postmortem",
     title:
       "Production Postmortem: How One npm ci Took Down Every Site on My k3s VPS (and the 30-Second Recovery)",
