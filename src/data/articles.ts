@@ -70,6 +70,25 @@ export const articles: ExternalArticle[] = [
         callout:
           "Takeaway: Whenever an Alpine Linux container on Kubernetes fails DNS lookups while direct IP connections succeed, inspect /etc/resolv.conf and set dnsConfig ndots: 2 — it eliminates both mysterious ENOTFOUND errors and wasted DNS round-trips.",
       },
+      {
+        heading: "Follow-Up Incident: Stopping Intermittent Cloudflare 521s (Traefik 2s Probe Loop)",
+        paragraphs: [
+          "Right after Postgres connected, we noticed intermittent Cloudflare 521 (Web server is down) errors — Traefik had restarted 71 times in 22 hours with Exit Code 137.",
+          "Inspecting the pod events showed the exact cause: the VPS only had a 511 MiB swap partition (96% full), causing brief 2–3 second swap/CPU pauses under load. Traefik's default k3s livenessProbe had a strict 2-second timeout on /ping, so every brief pause caused kubelet to kill and restart Traefik — briefly dropping every hosted domain.",
+        ],
+        bullets: [
+          {
+            label: "Tuned Traefik via k3s HelmChartConfig:",
+            text: "Applied an upgrade-safe HelmChartConfig in kube-system raising Traefik's liveness and readiness probe timeouts to 10s (periodSeconds: 15, failureThreshold: 6) with explicit CPU/memory requests.",
+          },
+          {
+            label: "Expanded VPS swap headroom:",
+            text: "Added a persistent 2 GB swapfile (bringing total swap to 2.5 GiB with 1.2 GiB free) so brief memory spikes no longer thrash.",
+          },
+        ],
+        callout:
+          "Result: Traefik stabilized at 0 restarts, all hosted domains returned HTTP 200 consistently, and https://muiruri.top/admin/login went live smoothly.",
+      },
     ],
   },
   {
