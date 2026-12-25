@@ -20,6 +20,10 @@ spec:
       labels:
         app: portfolio
     spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
       containers:
         - name: portfolio
           image: ghcr.io/muiruri3000/portfolio:cd0ccbdbe8d55b188892d676d758d9d858479d49
