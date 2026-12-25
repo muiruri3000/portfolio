@@ -111,21 +111,37 @@ export async function getArticlesData(
   if (!isDatabaseConfigured()) return defaultArticles;
   try {
     const rows = await prisma.article.findMany({
-      where: includeUnpublished ? undefined : { published: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     });
     if (rows.length === 0) return defaultArticles;
-    return rows.map((row) => ({
-      id: row.slug,
-      title: row.title,
-      platform: row.platform as ArticlePlatform,
-      url: row.url,
-      publishedDate: row.publishedDate,
-      readTime: row.readTime ?? undefined,
-      summary: row.summary ?? undefined,
-      tags: row.tags as string[],
-      sections: (row.sections as unknown as ArticleSection[] | null) ?? undefined,
-    }));
+
+    // Merge DB rows with code-defined defaults so newly shipped articles in
+    // src/data/articles.ts work immediately, while DB edits/unpublishes win.
+    const bySlug = new Map<string, ExternalArticle>();
+    for (const def of defaultArticles) {
+      bySlug.set(def.id, def);
+    }
+    for (const row of rows) {
+      if (!row.published && !includeUnpublished) {
+        bySlug.delete(row.slug);
+        continue;
+      }
+      const existing = bySlug.get(row.slug);
+      bySlug.set(row.slug, {
+        id: row.slug,
+        title: row.title,
+        platform: row.platform as ArticlePlatform,
+        url: row.url,
+        publishedDate: row.publishedDate,
+        readTime: row.readTime ?? existing?.readTime,
+        summary: row.summary ?? existing?.summary,
+        tags: row.tags as string[],
+        sections:
+          (row.sections as unknown as ArticleSection[] | null) ??
+          existing?.sections,
+      });
+    }
+    return Array.from(bySlug.values());
   } catch {
     return defaultArticles;
   }
