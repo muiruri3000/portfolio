@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Award, GraduationCap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionHeader } from "@/components/common/SectionHeader";
+import { SmartImage } from "@/components/common/SmartImage";
 import { certifications, education } from "@/data/profile";
 
 export function CredibilitySection() {
@@ -30,7 +31,7 @@ export function CredibilitySection() {
           {certifications.map((cert) => (
             <Card key={cert.name} className="flex items-start gap-4 p-5">
               {cert.badgeSrc ? (
-                <img
+                <SmartImage
                   src={cert.badgeSrc}
                   alt={`${cert.name} badge`}
                   loading="lazy"

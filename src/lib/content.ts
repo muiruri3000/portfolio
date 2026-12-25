@@ -1,4 +1,5 @@
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { withTrailingSlash } from "@/lib/utils";
 import {
   profile as defaultProfile,
   experience as defaultExperience,
@@ -131,7 +132,7 @@ export async function getArticlesData(
         id: row.slug,
         title: row.title,
         platform: row.platform as ArticlePlatform,
-        url: row.url,
+        url: row.url.startsWith("/") ? withTrailingSlash(row.url) : row.url,
         publishedDate: row.publishedDate,
         readTime: row.readTime ?? existing?.readTime,
         summary: row.summary ?? existing?.summary,

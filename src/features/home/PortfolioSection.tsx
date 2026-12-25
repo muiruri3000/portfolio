@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
 import { SectionHeader } from "@/components/common/SectionHeader";
+import { SmartImage } from "@/components/common/SmartImage";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { projects } from "@/data/projects";
 import { cn } from "@/lib/utils";
@@ -49,8 +50,8 @@ export function PortfolioSection() {
                 className={cn(
                   "cursor-pointer px-1 py-1 font-display text-[15px] font-semibold uppercase tracking-wide transition-colors",
                   active
-                    ? "border-b-2 border-[#0078ff] text-[#0078ff]"
-                    : "text-heading hover:text-[#0078ff]"
+                    ? "border-b-2 border-[#0062d1] text-[#0062d1]"
+                    : "text-heading hover:text-[#0062d1]"
                 )}
               >
                 {tab.label}
@@ -74,7 +75,7 @@ export function PortfolioSection() {
                     aria-label={`Read ${project.name} case study`}
                     className="block h-full w-full"
                   >
-                    <img
+                    <SmartImage
                       src={project.coverImage.src}
                       alt={project.coverImage.alt}
                       loading="lazy"
@@ -86,8 +87,8 @@ export function PortfolioSection() {
                     />
                   </Link>
 
-                  {/* DevFolio hover translucent info overlay */}
-                  <div className="pointer-events-none absolute inset-x-4 bottom-0 flex items-center justify-between gap-3 rounded-md bg-white/95 px-4 py-3 opacity-0 shadow-md transition-all duration-300 group-hover:pointer-events-auto group-hover:bottom-4 group-hover:opacity-100">
+                  {/* DevFolio hover/focus translucent info overlay */}
+                  <div className="pointer-events-none absolute inset-x-4 bottom-0 flex items-center justify-between gap-3 rounded-md bg-white/95 px-4 py-3 opacity-0 shadow-md transition-all duration-300 group-hover:pointer-events-auto group-hover:bottom-4 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:bottom-4 group-focus-within:opacity-100">
                     <div className="min-w-0">
                       <h3 className="truncate font-display text-[17px] font-bold text-heading">
                         {project.name}
@@ -100,7 +101,7 @@ export function PortfolioSection() {
                       <Link
                         href={`/projects/${project.slug}`}
                         aria-label={`View ${project.name} case study`}
-                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0078ff]/10 text-[#0078ff] transition-colors hover:bg-[#0078ff] hover:text-white"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0062d1]/10 text-[#0062d1] transition-colors hover:bg-[#0062d1] hover:text-white"
                       >
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
@@ -110,7 +111,7 @@ export function PortfolioSection() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Visit ${project.name} live site`}
-                          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0078ff]/10 text-[#0078ff] transition-colors hover:bg-[#0078ff] hover:text-white"
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0062d1]/10 text-[#0062d1] transition-colors hover:bg-[#0062d1] hover:text-white"
                         >
                           <ExternalLink className="h-4 w-4" aria-hidden="true" />
                         </a>
@@ -132,7 +133,7 @@ export function PortfolioSection() {
                     <h3 className="font-display text-xl font-bold text-heading">
                       <Link
                         href={`/projects/${project.slug}`}
-                        className="hover:text-[#0078ff]"
+                        className="hover:text-[#0062d1]"
                       >
                         {project.name} — {project.shortTitle}
                       </Link>
@@ -145,7 +146,7 @@ export function PortfolioSection() {
                   <div className="flex items-center justify-between border-t border-border/70 pt-3.5 text-sm">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1.5 font-medium text-[#0078ff] hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-[#0062d1] hover:underline"
                     >
                       <span>Read case study &amp; architecture</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -156,7 +157,7 @@ export function PortfolioSection() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-[#0078ff]"
+                        className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-[#0062d1]"
                       >
                         <span>{project.liveLabel}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

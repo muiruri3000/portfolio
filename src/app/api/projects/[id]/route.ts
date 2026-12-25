@@ -90,10 +90,10 @@ export async function PUT(request: Request, context: RouteContext) {
       ipAddress: getClientIp(request),
     });
 
-    revalidatePortfolioPaths(revalidatePath);
-    try {
-      revalidatePath(`/projects/${project.slug}`);
-    } catch {}
+    revalidatePortfolioPaths(revalidatePath, [
+      `/projects/${project.slug}`,
+      `/projects/${project.slug}/`,
+    ]);
     return NextResponse.json({ project });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
@@ -119,7 +119,10 @@ export async function DELETE(request: Request, context: RouteContext) {
       metadata: { slug: deleted.slug },
       ipAddress: getClientIp(request),
     });
-    revalidatePortfolioPaths(revalidatePath);
+    revalidatePortfolioPaths(revalidatePath, [
+      `/projects/${deleted.slug}`,
+      `/projects/${deleted.slug}/`,
+    ]);
     return NextResponse.json({ deleted: true });
   } catch {
     return jsonError("Project not found.", 404);

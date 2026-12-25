@@ -1,12 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SmartImage } from "@/components/common/SmartImage";
+import { articles as defaultArticles } from "@/data/articles";
 import { getArticlesData, getProfileData } from "@/lib/content";
-import { getSiteUrl } from "@/lib/utils";
+import {
+  buildTechArticleJsonLd,
+  getArticlePrimaryImage,
+  safeJsonLdStringify,
+} from "@/lib/seo-schema";
+import { getSiteUrl, parsePublishedDate, withTrailingSlash } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return defaultArticles
+    .filter((item) => Boolean(item.sections && item.sections.length > 0))
+    .map((item) => ({ slug: item.id }));
+}
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
@@ -27,16 +40,32 @@ export async function generateMetadata({
   }
 
   const canonical = `${getSiteUrl()}/articles/${article.id}/`;
+  const ogImage = getArticlePrimaryImage(article);
+  const publishedTime = parsePublishedDate(
+    article.publishedDate,
+    "2026-12-24"
+  ).toISOString();
 
   return {
-    title: `${article.title} | ${profile.name}`,
+    title: article.title,
     description: article.summary,
+    keywords: article.tags,
     alternates: { canonical },
     openGraph: {
       title: article.title,
       description: article.summary,
       url: canonical,
       type: "article",
+      publishedTime,
+      authors: [profile.fullName],
+      tags: article.tags,
+      images: [{ url: ogImage, alt: article.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.summary,
+      images: [ogImage],
     },
   };
 }
@@ -53,22 +82,33 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound();
   }
 
+  const articleJsonLd = buildTechArticleJsonLd(article, profile.fullName);
+  const relatedArticles = allArticles
+    .filter((item) => item.id !== article.id && item.url.startsWith("/"))
+    .slice(0, 2);
+
   return (
     <div className="bg-background py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLdStringify(articleJsonLd),
+        }}
+      />
       <article className="container max-w-3xl space-y-8">
         <div>
           <Link
-            href="/#articles"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
+            href="/articles/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0062d1] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Articles</span>
+            <span>All Engineering Articles</span>
           </Link>
         </div>
 
         <header className="space-y-4 rounded-[14px] bg-white p-8 shadow-devfolio">
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center rounded-full border border-[#0078ff]/25 bg-[#0078ff]/10 px-2.5 py-0.5 font-semibold text-[#0078ff]">
+            <span className="inline-flex items-center rounded-full border border-[#0062d1]/25 bg-[#0062d1]/10 px-2.5 py-0.5 font-semibold text-[#0062d1]">
               {article.platform}
             </span>
             <span className="inline-flex items-center gap-1 font-mono text-muted-foreground">
@@ -149,7 +189,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               )}
 
               {section.callout && (
-                <div className="rounded-lg border-l-4 border-[#0078ff] bg-[#0078ff]/5 px-4 py-3 text-sm leading-relaxed text-heading">
+                <div className="rounded-lg border-l-4 border-[#0062d1] bg-[#0062d1]/5 px-4 py-3 text-sm leading-relaxed text-heading">
                   {section.callout}
                 </div>
               )}
@@ -161,8 +201,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       key={img.src}
                       className="overflow-hidden rounded-xl border border-border bg-slate-50 shadow-sm"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <SmartImage
                         src={img.src}
                         alt={img.alt}
                         className="w-full h-auto block"
@@ -181,6 +220,56 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           ))}
         </div>
 
+        <section
+          aria-labelledby="related-work-heading"
+          className="space-y-4 rounded-[14px] bg-white p-6 shadow-devfolio"
+        >
+          <h2
+            id="related-work-heading"
+            className="font-display text-base font-bold text-heading"
+          >
+            Related Production Case Studies &amp; Engineering Notes
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/projects/ruiru-titans/"
+              className="group rounded-lg border border-border p-3.5 transition-colors hover:border-[#0062d1]"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0062d1]">
+                Production Case Study
+              </p>
+              <p className="mt-1 font-display text-sm font-bold text-heading group-hover:text-[#0062d1]">
+                Ruiru Titans — Multi-App k3s GitOps &amp; Observability Platform
+              </p>
+            </Link>
+            <Link
+              href="/projects/aws-cloud-iac-observability/"
+              className="group rounded-lg border border-border p-3.5 transition-colors hover:border-[#0062d1]"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#0062d1]">
+                AWS Architecture Proof
+              </p>
+              <p className="mt-1 font-display text-sm font-bold text-heading group-hover:text-[#0062d1]">
+                AWS Multi-AZ VPC, IaC &amp; CloudWatch/Prometheus Observability
+              </p>
+            </Link>
+            {relatedArticles.map((rel) => (
+              <Link
+                key={rel.id}
+                href={withTrailingSlash(rel.url)}
+                className="group rounded-lg border border-border p-3.5 transition-colors hover:border-[#0062d1]"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {rel.platform} · {rel.publishedDate}
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-heading group-hover:text-[#0062d1]">
+                  {rel.title}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <footer className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-white p-6 shadow-devfolio">
           <div>
             <p className="font-display text-sm font-bold text-heading">
@@ -189,10 +278,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <p className="text-xs text-muted-foreground">{profile.headline}</p>
           </div>
           <Link
-            href="/contact"
-            className="inline-flex items-center rounded-full bg-[#0078ff] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0078ff]/85"
+            href="/contact/"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0062d1] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0062d1]/85"
           >
-            Discuss cloud or Kubernetes architecture
+            <span>Discuss cloud or Kubernetes architecture</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </footer>
       </article>

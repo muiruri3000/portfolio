@@ -1,3 +1,5 @@
+import { SmartImage } from "@/components/common/SmartImage";
+
 const verifiedMetrics = [
   {
     value: "3",
@@ -26,17 +28,18 @@ export function ImpactBandSection() {
     <section
       id="stats"
       aria-label="Verified engineering impact"
-      className="relative overflow-hidden bg-[#0078ff] py-24 text-white"
+      className="relative overflow-hidden bg-primary py-24 text-white"
     >
-      <img
+      <SmartImage
         src="/images/projects/ruirutitans-architecture.jpg"
         alt=""
         aria-hidden="true"
+        loading="lazy"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[#0078ff]/80"
+        className="absolute inset-0 bg-primary/85"
       />
 
       <div className="container relative z-10">
@@ -46,10 +49,10 @@ export function ImpactBandSection() {
               <p className="font-sans text-[44px] font-bold leading-none text-white sm:text-[48px]">
                 {metric.value}
               </p>
-              <p className="font-display text-[16px] font-bold text-white/90">
+              <p className="font-display text-[16px] font-bold text-white">
                 {metric.label}
               </p>
-              <p className="text-xs text-white/75">{metric.detail}</p>
+              <p className="text-xs text-white/90">{metric.detail}</p>
             </div>
           ))}
         </div>

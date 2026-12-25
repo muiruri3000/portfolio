@@ -34,14 +34,24 @@ export async function requireAdmin(): Promise<
   return { admin };
 }
 
-export function revalidatePortfolioPaths(revalidatePath: (path: string) => void) {
+export function revalidatePortfolioPaths(
+  revalidatePath: (path: string) => void,
+  extraPaths: string[] = []
+) {
   for (const path of [
     "/",
     "/projects",
+    "/projects/",
+    "/articles",
+    "/articles/",
     "/capabilities",
+    "/capabilities/",
     "/about",
+    "/about/",
     "/contact",
+    "/contact/",
     "/sitemap.xml",
+    ...extraPaths,
   ]) {
     try {
       revalidatePath(path);

@@ -44,6 +44,7 @@ const navItems: NavItem[] = [
     href: "/#articles",
     label: "Articles",
     sectionId: "articles",
+    routePrefix: "/articles",
   },
   {
     id: "contact",
@@ -205,8 +206,8 @@ export function SiteHeader() {
                     className={cn(
                       "block py-1.5 font-nav text-[16px] font-medium transition-colors",
                       active
-                        ? "text-[#0078ff]"
-                        : "text-white/85 hover:text-[#0078ff]"
+                        ? "text-[#4da3ff]"
+                        : "text-white/90 hover:text-[#4da3ff]"
                     )}
                   >
                     {item.label}

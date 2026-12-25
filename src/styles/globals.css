@@ -10,12 +10,12 @@
     --heading: 250 25% 5%;            /* #0a090f */
     --card: 0 0% 100%;                /* #ffffff */
     --card-foreground: 0 0% 31%;
-    --primary: 212 100% 50%;          /* #0078ff */
+    --primary: 212 100% 41%;          /* #0062d1 — 5.73:1 WCAG AA contrast on white */
     --primary-foreground: 0 0% 100%;  /* #ffffff */
     --secondary: 210 25% 96%;
     --secondary-foreground: 250 25% 5%;
     --muted: 210 20% 96%;
-    --muted-foreground: 0 0% 42%;
+    --muted-foreground: 0 0% 38%;     /* #616161 — >5.7:1 WCAG AA contrast */
     --accent: 212 100% 95%;
     --accent-foreground: 212 100% 42%;
     --border: 0 0% 89%;

@@ -11,7 +11,7 @@ import type { ArticlePlatform } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
 
 const platformBadgeStyles: Record<ArticlePlatform, string> = {
-  "Engineering Note": "border-[#0078ff]/25 bg-[#0078ff]/10 text-[#0078ff]",
+  "Engineering Note": "border-[#0062d1]/25 bg-[#0062d1]/10 text-[#0062d1]",
   LinkedIn: "border-[#0A66C2]/25 bg-[#0A66C2]/10 text-[#0A66C2]",
   Medium: "border-neutral-800/20 bg-neutral-900/10 text-neutral-900",
   "Dev.to": "border-neutral-800/20 bg-neutral-900/10 text-neutral-900",
@@ -58,8 +58,8 @@ export function ArticlesSection() {
                   className={cn(
                     "cursor-pointer px-1 py-1 font-display text-[15px] font-semibold uppercase tracking-wide transition-colors",
                     active
-                      ? "border-b-2 border-[#0078ff] text-[#0078ff]"
-                      : "text-heading hover:text-[#0078ff]"
+                      ? "border-b-2 border-[#0062d1] text-[#0062d1]"
+                      : "text-heading hover:text-[#0062d1]"
                   )}
                 >
                   {platform}
@@ -76,7 +76,7 @@ export function ArticlesSection() {
               return (
                 <article
                   key={article.id}
-                  className="group flex h-full flex-col justify-between rounded-[14px] border-b-[4px] border-white bg-white p-6 shadow-devfolio transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0078ff] hover:shadow-devfolio-card"
+                  className="group flex h-full flex-col justify-between rounded-[14px] border-b-[4px] border-white bg-white p-6 shadow-devfolio transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0062d1] hover:shadow-devfolio-card"
                 >
                   <div className="space-y-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -102,7 +102,7 @@ export function ArticlesSection() {
                       </div>
                     </div>
 
-                    <h3 className="font-display text-lg font-bold leading-snug text-heading transition-colors group-hover:text-[#0078ff]">
+                    <h3 className="font-display text-lg font-bold leading-snug text-heading transition-colors group-hover:text-[#0062d1]">
                       {isInternal ? (
                         <Link href={article.url}>{article.title}</Link>
                       ) : (
@@ -141,7 +141,7 @@ export function ArticlesSection() {
                     {isInternal ? (
                       <Link
                         href={article.url}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0062d1] hover:underline"
                       >
                         <span>Read article</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function ArticlesSection() {
                         href={article.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0078ff] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0062d1] hover:underline"
                       >
                         <span>Read on {article.platform}</span>
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function ArticlesSection() {
           </div>
         ) : (
           <div className="mx-auto max-w-2xl rounded-lg bg-white p-8 text-center shadow-devfolio">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0078ff]/10 text-[#0078ff]">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0062d1]/10 text-[#0062d1]">
               <BookOpen className="h-6 w-6" aria-hidden="true" />
             </div>
             <h3 className="font-display text-xl font-bold text-heading">
@@ -181,7 +181,7 @@ export function ArticlesSection() {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0078ff] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0078ff]/85"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0062d1] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0062d1]/85"
               >
                 <Linkedin className="h-4 w-4" aria-hidden="true" />
                 <span>Follow on LinkedIn</span>
@@ -190,6 +190,16 @@ export function ArticlesSection() {
             </div>
           </div>
         )}
+
+        <div className="flex justify-center pt-2">
+          <Link
+            href="/articles/"
+            className="inline-flex items-center gap-2 rounded-full border border-[#0062d1]/30 bg-white px-6 py-2.5 text-sm font-medium text-[#0062d1] shadow-sm transition-colors hover:bg-[#0062d1] hover:text-white"
+          >
+            <span>View all engineering articles</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

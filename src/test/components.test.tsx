@@ -3,6 +3,10 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ContactForm } from "@/features/contact/ContactForm";
 import { AdminLoginForm } from "@/features/admin/AdminLoginForm";
+import { SmartImage } from "@/components/common/SmartImage";
+import { HeroSection } from "@/features/home/HeroSection";
+import { FaqSection } from "@/features/home/FaqSection";
+import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
 
 const pushMock = vi.fn();
 const refreshMock = vi.fn();
@@ -117,5 +121,79 @@ describe("Component Tests: AdminLoginForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/invalid email or password/i);
+  });
+});
+
+describe("Component Tests: SmartImage & Hero LCP Optimization", () => {
+  it("renders WebP <picture> source and intrinsic width/height for manifest images", () => {
+    const { container } = render(
+      <SmartImage
+        src="/images/projects/rentflow-mcp-architecture.png"
+        alt="RentFlow MCP Architecture"
+      />
+    );
+
+    const source = container.querySelector('source[type="image/webp"]');
+    expect(source).not.toBeNull();
+    expect(source).toHaveAttribute(
+      "srcset",
+      "/images/projects/rentflow-mcp-architecture.webp"
+    );
+
+    const img = screen.getByRole("img", { name: "RentFlow MCP Architecture" });
+    expect(img).toHaveAttribute("width", "1536");
+    expect(img).toHaveAttribute("height", "1024");
+    expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+  });
+
+  it("sets eager loading and high fetchPriority when priority is true", () => {
+    render(
+      <SmartImage
+        src="/images/projects/rentflow-architecture.jpg"
+        alt="Priority Architecture"
+        priority
+      />
+    );
+
+    const img = screen.getByRole("img", { name: "Priority Architecture" });
+    expect(img).toHaveAttribute("loading", "eager");
+    expect(img).toHaveAttribute("fetchpriority", "high");
+  });
+
+  it("renders HeroSection server heading without eager background image requests", () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    const { container } = render(<HeroSection />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: /i am joseph muiruri/i })
+    ).toBeInTheDocument();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("removes hidden ScrollToTopButton from keyboard Tab order when at top of page", () => {
+    Object.defineProperty(window, "scrollY", { writable: true, value: 0 });
+    const { container } = render(<ScrollToTopButton />);
+    const btn = container.querySelector("button");
+    expect(btn).toHaveAttribute("tabindex", "-1");
+    expect(btn).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("wires WAI-ARIA aria-controls and role='region' on FaqSection disclosures", () => {
+    render(<FaqSection />);
+    const firstTrigger = screen.getByRole("button", {
+      name: /what roles and engagement models/i,
+    });
+    expect(firstTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(firstTrigger).toHaveAttribute("aria-controls", "faq-panel-0");
+    expect(screen.getByRole("region")).toHaveAttribute("id", "faq-panel-0");
   });
 });

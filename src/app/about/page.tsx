@@ -10,7 +10,13 @@ export const metadata: Metadata = {
   title: "About & Experience",
   description:
     "Career background, professional experience, AWS & Kubernetes certifications, and computer science education of Joseph Muiruri.",
-  alternates: { canonical: "/about" },
+  alternates: { canonical: "/about/" },
+  openGraph: {
+    title: "About & Experience | Joseph Muiruri",
+    description:
+      "Career background, professional experience, AWS & Kubernetes certifications, and computer science education of Joseph Muiruri.",
+    url: "/about/",
+  },
 };
 
 export default function AboutPage() {

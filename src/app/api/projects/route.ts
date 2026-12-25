@@ -84,7 +84,10 @@ export async function POST(request: Request) {
       ipAddress: getClientIp(request),
     });
 
-    revalidatePortfolioPaths(revalidatePath);
+    revalidatePortfolioPaths(revalidatePath, [
+      `/projects/${project.slug}`,
+      `/projects/${project.slug}/`,
+    ]);
     return NextResponse.json({ project }, { status: 201 });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {

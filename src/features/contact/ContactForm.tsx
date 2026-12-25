@@ -231,7 +231,7 @@ export function ContactForm() {
             <Button
               type="submit"
               disabled={status === "submitting"}
-              className="rounded-full bg-[#0078ff] px-8 py-2.5 text-sm font-medium text-white hover:bg-[#0078ff]/85"
+              className="rounded-full bg-[#0062d1] px-8 py-2.5 text-sm font-medium text-white hover:bg-[#0062d1]/85"
             >
               {endpoint ? (
                 <Send className="h-4 w-4" aria-hidden="true" />

@@ -5,7 +5,7 @@ import { AdminLoginForm } from "@/features/admin/AdminLoginForm";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin Sign In | Joseph Muiruri",
+  title: "Admin Sign In",
   robots: { index: false, follow: false },
 };
 

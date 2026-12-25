@@ -1,24 +1,39 @@
 import type { MetadataRoute } from "next";
-import { articles } from "@/data/articles";
-import { projects } from "@/data/projects";
-import { getSiteUrl } from "@/lib/utils";
+import { getArticlesData, getProjectsData } from "@/lib/content";
+import {
+  getSiteUrl,
+  parsePublishedDate,
+  withTrailingSlash,
+} from "@/lib/utils";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const SITE_LAST_UPDATED = new Date("2026-12-25T00:00:00.000Z");
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const staticRoutes = ["", "/projects", "/capabilities", "/about", "/contact"].map(
-    (route) => ({
-      url: `${baseUrl}${route}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: route === "" ? 1 : 0.8,
-    })
-  );
+  const [projects, articles] = await Promise.all([
+    getProjectsData(),
+    getArticlesData(),
+  ]);
+
+  const staticRoutes = [
+    "/",
+    "/projects/",
+    "/articles/",
+    "/capabilities/",
+    "/about/",
+    "/contact/",
+  ].map((route) => ({
+    url: `${baseUrl}${withTrailingSlash(route)}`,
+    lastModified: SITE_LAST_UPDATED,
+    changeFrequency: "monthly" as const,
+    priority: route === "/" ? 1 : 0.8,
+  }));
 
   const projectRoutes = projects.map((project) => ({
-    url: `${baseUrl}/projects/${project.slug}`,
-    lastModified: new Date(),
+    url: `${baseUrl}${withTrailingSlash(`/projects/${project.slug}`)}`,
+    lastModified: SITE_LAST_UPDATED,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
@@ -26,8 +41,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const articleRoutes = articles
     .filter((article) => article.url.startsWith("/"))
     .map((article) => ({
-      url: `${baseUrl}${article.url}`,
-      lastModified: new Date(),
+      url: `${baseUrl}${withTrailingSlash(article.url)}`,
+      lastModified: parsePublishedDate(article.publishedDate, "2026-12-24"),
       changeFrequency: "monthly" as const,
       priority: 0.85,
     }));

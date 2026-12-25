@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   title: "Work & Case Studies",
   description:
     "Production systems (RentFlow, CleaHub, Ruiru Titans) and AWS infrastructure proofs by Joseph Muiruri, complete with architecture diagrams and verified outcomes.",
-  alternates: { canonical: "/projects" },
+  alternates: { canonical: "/projects/" },
+  openGraph: {
+    title: "Work & Production Case Studies | Joseph Muiruri",
+    description:
+      "Production systems (RentFlow, CleaHub, Ruiru Titans) and AWS infrastructure proofs by Joseph Muiruri, complete with architecture diagrams and verified outcomes.",
+    url: "/projects/",
+  },
 };
 
 export default function ProjectsPage() {

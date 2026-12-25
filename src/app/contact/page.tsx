@@ -9,7 +9,13 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "Contact Joseph Muiruri for backend, cloud, DevOps, or AI engineering roles, technical partnerships, and business system builds.",
-  alternates: { canonical: "/contact" },
+  alternates: { canonical: "/contact/" },
+  openGraph: {
+    title: "Contact Joseph Muiruri — Backend, Cloud & AI Engineer",
+    description:
+      "Contact Joseph Muiruri for backend, cloud, DevOps, or AI engineering roles, technical partnerships, and business system builds.",
+    url: "/contact/",
+  },
 };
 
 export default function ContactPage() {

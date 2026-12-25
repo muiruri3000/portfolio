@@ -1,6 +1,7 @@
 import { Award, Briefcase, CheckCircle2, GraduationCap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SmartImage } from "@/components/common/SmartImage";
 import { certifications, education, experience, profile } from "@/data/profile";
 
 export function ExperienceTimeline() {
@@ -141,7 +142,7 @@ export function ExperienceTimeline() {
             {certifications.map((cert) => (
               <Card key={cert.name} className="flex items-start gap-4 p-4">
                 {cert.badgeSrc ? (
-                  <img
+                  <SmartImage
                     src={cert.badgeSrc}
                     alt={`${cert.name} badge`}
                     loading="lazy"

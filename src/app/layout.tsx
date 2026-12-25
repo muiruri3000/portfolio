@@ -3,7 +3,9 @@ import { Poppins, Raleway, Roboto } from "next/font/google";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
+import { WebVitalsReporter } from "@/components/common/WebVitalsReporter";
 import { profile } from "@/data/profile";
+import { buildSiteGraphJsonLd, safeJsonLdStringify } from "@/lib/seo-schema";
 import { getSiteUrl } from "@/lib/utils";
 import "@/styles/globals.css";
 
@@ -23,9 +25,10 @@ const fontRaleway = Raleway({
 
 const fontPoppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500"],
   variable: "--font-poppins",
   display: "swap",
+  preload: false,
 });
 
 const siteUrl = getSiteUrl();
@@ -71,27 +74,23 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${profile.name} — ${profile.headline}`,
     description: profile.subheadline,
+    images: ["/images/projects/rentflow-architecture.jpg"],
   },
-  alternates: {
-    canonical: "/",
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? {
+          other: {
+            "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+          },
+        }
+      : {}),
   },
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.fullName,
-  alternateName: profile.name,
-  jobTitle: profile.headline,
-  url: siteUrl,
-  email: `mailto:${profile.email}`,
-  sameAs: [profile.githubUrl, profile.linkedinUrl],
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Nairobi",
-    addressCountry: "KE",
-  },
-};
+const siteGraphJsonLd = buildSiteGraphJsonLd();
 
 export default function RootLayout({
   children,
@@ -106,7 +105,9 @@ export default function RootLayout({
       <body className="min-h-screen font-sans">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLdStringify(siteGraphJsonLd),
+          }}
         />
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
@@ -115,6 +116,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
           <ScrollToTopButton />
+          <WebVitalsReporter />
         </div>
       </body>
     </html>

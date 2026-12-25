@@ -11,7 +11,7 @@ export const articles: ExternalArticle[] = [
     title:
       "Why My Next.js App Couldn't Find Postgres on k3s (Even Though Both Were Running): The Alpine ndots:5 DNS Trap",
     platform: "Engineering Note",
-    url: "/articles/alpine-musl-ndots-k3s-dns-debugging",
+    url: "/articles/alpine-musl-ndots-k3s-dns-debugging/",
     publishedDate: "Dec 2026",
     readTime: "3 min read",
     summary:
@@ -96,7 +96,7 @@ export const articles: ExternalArticle[] = [
     title:
       "Production Postmortem: How One npm ci Took Down Every Site on My k3s VPS (and the 30-Second Recovery)",
     platform: "Engineering Note",
-    url: "/articles/k3s-npm-ci-traefik-postmortem",
+    url: "/articles/k3s-npm-ci-traefik-postmortem/",
     publishedDate: "Dec 2026",
     readTime: "2 min read",
     summary:
@@ -153,7 +153,7 @@ export const articles: ExternalArticle[] = [
     title:
       "Dual-Deploying Next.js to AWS Amplify Gen 3 & Self-Managed Kubernetes (k3s): Architecture, Costs & Real Lessons",
     platform: "Engineering Note",
-    url: "/articles/dual-deploying-nextjs-aws-amplify-gen3-k3s",
+    url: "/articles/dual-deploying-nextjs-aws-amplify-gen3-k3s/",
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { SmartImage } from "@/components/common/SmartImage";
 import { CleaHubArchitectureSvg } from "@/components/common/CleaHubArchitectureSvg";
 import { ProjectCard } from "@/features/projects/ProjectCard";
 import type { ProjectCaseStudy } from "@/types/portfolio";
@@ -166,15 +167,15 @@ export function CaseStudyView({ project, related }: CaseStudyViewProps) {
             )}
 
             <div className="grid gap-6">
-              {project.architectureDiagrams.map((diagram) => (
+              {project.architectureDiagrams.map((diagram, idx) => (
                 <figure
                   key={diagram.src}
                   className="overflow-hidden rounded-xl border border-border bg-card p-3 sm:p-4"
                 >
-                  <img
+                  <SmartImage
                     src={diagram.src}
                     alt={diagram.alt}
-                    loading="lazy"
+                    priority={idx === 0}
                     className="h-auto w-full rounded-lg border border-border/60"
                   />
                   <figcaption className="mt-3 text-xs text-muted-foreground">
@@ -421,7 +422,7 @@ export function CaseStudyView({ project, related }: CaseStudyViewProps) {
                   key={shot.src}
                   className="overflow-hidden rounded-xl border border-border bg-card p-3"
                 >
-                  <img
+                  <SmartImage
                     src={shot.src}
                     alt={shot.alt}
                     loading="lazy"

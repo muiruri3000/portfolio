@@ -60,7 +60,7 @@ export const audiencePathways: AudiencePathway[] = [
       "Clear ownership from data model to production operations",
     ],
     ctaLabel: "View profile & CV",
-    ctaHref: "/about",
+    ctaHref: "/about/",
   },
   {
     id: "partner",
@@ -74,7 +74,7 @@ export const audiencePathways: AudiencePathway[] = [
       "Documented architecture diagrams and reproducible deployments",
     ],
     ctaLabel: "Inspect architecture & capabilities",
-    ctaHref: "/capabilities",
+    ctaHref: "/capabilities/",
   },
   {
     id: "build",
@@ -88,7 +88,7 @@ export const audiencePathways: AudiencePathway[] = [
       "Built for mobile-first teams and low-friction daily operations",
     ],
     ctaLabel: "Discuss your project",
-    ctaHref: "/contact?intent=client",
+    ctaHref: "/contact/?intent=client",
   },
 ];
 

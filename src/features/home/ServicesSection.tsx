@@ -20,14 +20,14 @@ export function ServicesSection() {
             return (
               <div
                 key={cap.id}
-                className="group relative flex flex-col justify-between rounded-[18px] border-b-[5px] border-white bg-white px-8 py-12 shadow-devfolio-card transition-all duration-300 hover:-translate-y-2.5 hover:border-[#0078ff]"
+                className="group relative flex flex-col justify-between rounded-[18px] border-b-[5px] border-white bg-white px-8 py-12 shadow-devfolio-card transition-all duration-300 hover:-translate-y-2.5 hover:border-[#0062d1]"
               >
                 <div>
-                  <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#0078ff] text-white shadow-sm">
+                  <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#0062d1] text-white shadow-sm">
                     <Icon className="h-7 w-7" aria-hidden="true" />
                   </div>
 
-                  <h3 className="font-display text-[22px] font-bold text-heading transition-colors group-hover:text-[#0078ff]">
+                  <h3 className="font-display text-[22px] font-bold text-heading transition-colors group-hover:text-[#0062d1]">
                     {cap.title}
                   </h3>
 
@@ -50,7 +50,7 @@ export function ServicesSection() {
                       <Link
                         key={ev.slug}
                         href={`/projects/${ev.slug}`}
-                        className="font-medium text-[#0078ff] hover:underline"
+                        className="font-medium text-[#0062d1] hover:underline"
                       >
                         {ev.name} →
                       </Link>

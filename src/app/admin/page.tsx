@@ -5,7 +5,7 @@ import { AdminDashboard } from "@/features/admin/AdminDashboard";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin CMS | Joseph Muiruri",
+  title: "Admin CMS",
   robots: { index: false, follow: false },
 };
 

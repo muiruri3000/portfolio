@@ -6,7 +6,13 @@ export const metadata: Metadata = {
   title: "Capabilities",
   description:
     "Evidence-backed engineering capabilities across Python/Django multi-tenant backends, governed AI & MCP servers, payment APIs, AWS cloud architecture, and Kubernetes.",
-  alternates: { canonical: "/capabilities" },
+  alternates: { canonical: "/capabilities/" },
+  openGraph: {
+    title: "Capabilities & Engineering Depth | Joseph Muiruri",
+    description:
+      "Evidence-backed engineering capabilities across Python/Django multi-tenant backends, governed AI & MCP servers, payment APIs, AWS cloud architecture, and Kubernetes.",
+    url: "/capabilities/",
+  },
 };
 
 export default function CapabilitiesPage() {

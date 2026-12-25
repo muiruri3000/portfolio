@@ -70,10 +70,10 @@ export async function PUT(request: Request, context: RouteContext) {
       ipAddress: getClientIp(request),
     });
 
-    revalidatePortfolioPaths(revalidatePath);
-    try {
-      revalidatePath(`/articles/${article.slug}`);
-    } catch {}
+    revalidatePortfolioPaths(revalidatePath, [
+      `/articles/${article.slug}`,
+      `/articles/${article.slug}/`,
+    ]);
     return NextResponse.json({ article });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
@@ -99,7 +99,10 @@ export async function DELETE(request: Request, context: RouteContext) {
       metadata: { slug: deleted.slug },
       ipAddress: getClientIp(request),
     });
-    revalidatePortfolioPaths(revalidatePath);
+    revalidatePortfolioPaths(revalidatePath, [
+      `/articles/${deleted.slug}`,
+      `/articles/${deleted.slug}/`,
+    ]);
     return NextResponse.json({ deleted: true });
   } catch {
     return jsonError("Article not found.", 404);

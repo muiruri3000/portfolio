@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SmartImage } from "@/components/common/SmartImage";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import type { ProjectCaseStudy } from "@/types/portfolio";
 
@@ -15,7 +16,7 @@ export function ProjectCard({ project }: { project: ProjectCaseStudy }) {
         className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted/40"
         aria-label={`Read ${project.name} case study`}
       >
-        <img
+        <SmartImage
           src={project.coverImage.src}
           alt={project.coverImage.alt}
           loading="lazy"

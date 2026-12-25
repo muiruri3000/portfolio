@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Award, Github, Linkedin, Mail, MapPin } from "lucide-react";
+import { SmartImage } from "@/components/common/SmartImage";
 import { audiencePathways, certifications, profile } from "@/data/profile";
 
 const coreStackGroups = [
@@ -124,7 +125,7 @@ export function AboutProfileSection() {
                       key={cert.name}
                       className="flex items-center gap-2 rounded-md border border-border bg-secondary/40 px-2.5 py-1.5"
                     >
-                      <img
+                      <SmartImage
                         src={cert.badgeSrc}
                         alt={`${cert.name} badge`}
                         loading="lazy"

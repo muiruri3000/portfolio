@@ -33,7 +33,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer id="footer" className="bg-[#0078ff] py-10 text-center text-white">
+    <footer id="footer" className="bg-primary py-10 text-center text-white">
       <div className="container space-y-5">
         <p className="text-sm text-white">
           © {year}{" "}
@@ -51,7 +51,7 @@ export function SiteFooter() {
                 aria-label={item.label}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 text-white/90 transition-all duration-200 hover:border-white hover:bg-white hover:text-[#0078ff]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-primary"
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -61,21 +61,24 @@ export function SiteFooter() {
 
         <nav
           aria-label="Footer navigation"
-          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-white/80"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-white/95"
         >
           <Link href="/" className="hover:text-white">
             Home
           </Link>
-          <Link href="/projects" className="hover:text-white">
+          <Link href="/projects/" className="hover:text-white">
             Portfolio
           </Link>
-          <Link href="/capabilities" className="hover:text-white">
+          <Link href="/articles/" className="hover:text-white">
+            Articles
+          </Link>
+          <Link href="/capabilities/" className="hover:text-white">
             Capabilities
           </Link>
-          <Link href="/about" className="hover:text-white">
+          <Link href="/about/" className="hover:text-white">
             About
           </Link>
-          <Link href="/contact" className="hover:text-white">
+          <Link href="/contact/" className="hover:text-white">
             Contact
           </Link>
         </nav>

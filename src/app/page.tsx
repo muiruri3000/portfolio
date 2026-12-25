@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSection } from "@/features/home/HeroSection";
 import { AboutProfileSection } from "@/features/home/AboutProfileSection";
 import { ResumeTimelineSection } from "@/features/home/ResumeTimelineSection";
@@ -6,11 +7,25 @@ import { ImpactBandSection } from "@/features/home/ImpactBandSection";
 import { PortfolioSection } from "@/features/home/PortfolioSection";
 import { ArticlesSection } from "@/features/home/ArticlesSection";
 import { FaqSection } from "@/features/home/FaqSection";
+import { faqItems } from "@/data/faqs";
 import { HomeContactSection } from "@/features/home/HomeContactSection";
+import { buildFaqJsonLd, safeJsonLdStringify } from "@/lib/seo-schema";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
+
+const faqJsonLd = buildFaqJsonLd(faqItems);
 
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqJsonLd) }}
+      />
       <HeroSection />
       <AboutProfileSection />
       <ResumeTimelineSection />

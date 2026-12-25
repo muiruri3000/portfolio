@@ -18,9 +18,11 @@ export function ScrollToTopButton() {
     <button
       type="button"
       aria-label="Scroll to top"
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={cn(
-        "fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-[#0078ff] text-white shadow-md transition-all duration-300 hover:bg-[#0078ff]/85",
+        "fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-md transition-all duration-300 hover:bg-primary/90",
         visible
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0"
