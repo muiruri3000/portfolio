@@ -9,6 +9,8 @@ import {
   loginSchema,
   projectUpsertSchema,
 } from "@/lib/security/validation";
+import { NextRequest } from "next/server";
+import { middleware } from "@/middleware";
 
 describe("Security: Password Hashing (scrypt + timingSafeEqual)", () => {
   it("hashes passwords with unique salts and verifies correctly", () => {
@@ -103,5 +105,28 @@ describe("Security: Zod Input Validation & XSS URL Guards", () => {
         message: "We would love to discuss a Senior Cloud Engineer role.",
       }).success
     ).toBe(true);
+  });
+});
+
+describe("Security: CSP Nonce, Trusted Types & COOP Origin Isolation Middleware", () => {
+  it("sets per-request CSP nonce without unsafe-inline in script-src, enables Trusted Types, and sets COOP", () => {
+    const req = new NextRequest("https://muiruri.top/");
+    const res = middleware(req);
+
+    expect(res.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
+    expect(res.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+
+    const csp = res.headers.get("Content-Security-Policy") ?? "";
+    expect(csp).toContain("require-trusted-types-for 'script'");
+    expect(csp).toContain("trusted-types default nextjs nextjs#bundler");
+
+    const scriptSrc =
+      csp
+        .split(";")
+        .map((d) => d.trim())
+        .find((d) => d.startsWith("script-src ")) ?? "";
+    expect(scriptSrc).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+    expect(scriptSrc).toContain("'strict-dynamic'");
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
   });
 });

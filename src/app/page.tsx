@@ -9,6 +9,7 @@ import { ArticlesSection } from "@/features/home/ArticlesSection";
 import { FaqSection } from "@/features/home/FaqSection";
 import { faqItems } from "@/data/faqs";
 import { HomeContactSection } from "@/features/home/HomeContactSection";
+import { getRequestNonce } from "@/lib/nonce";
 import { buildFaqJsonLd, safeJsonLdStringify } from "@/lib/seo-schema";
 
 export const metadata: Metadata = {
@@ -19,10 +20,13 @@ export const metadata: Metadata = {
 
 const faqJsonLd = buildFaqJsonLd(faqItems);
 
-export default function HomePage() {
+export default async function HomePage() {
+  const nonce = await getRequestNonce();
+
   return (
     <>
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqJsonLd) }}
       />

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { SmartImage } from "@/components/common/SmartImage";
 import { articles as defaultArticles } from "@/data/articles";
 import { getArticlesData, getProfileData } from "@/lib/content";
+import { getRequestNonce } from "@/lib/nonce";
 import {
   buildTechArticleJsonLd,
   getArticlePrimaryImage,
@@ -72,9 +73,10 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const [allArticles, profile] = await Promise.all([
+  const [allArticles, profile, nonce] = await Promise.all([
     getArticlesData(),
     getProfileData(),
+    getRequestNonce(),
   ]);
   const article = allArticles.find((item) => item.id === slug);
 
@@ -90,6 +92,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <div className="bg-background py-14">
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: safeJsonLdStringify(articleJsonLd),

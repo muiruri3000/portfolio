@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudyView } from "@/features/projects/CaseStudyView";
 import { getProjectBySlug, getRelatedProjects, projects } from "@/data/projects";
+import { getRequestNonce } from "@/lib/nonce";
 import {
   buildProjectCaseStudyJsonLd,
   safeJsonLdStringify,
@@ -52,10 +53,12 @@ export default async function ProjectDetailPage({
 
   const related = getRelatedProjects(project.relatedSlugs);
   const projectJsonLd = buildProjectCaseStudyJsonLd(project);
+  const nonce = await getRequestNonce();
 
   return (
     <>
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: safeJsonLdStringify(projectJsonLd),

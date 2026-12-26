@@ -114,5 +114,13 @@
   left: -9px;
   top: 2px;
   background: #ffffff;
-  border: 2px solid #0078ff;
+  border: 2px solid #0062d1;
+}
+
+/* Zero-JS-payload server-rendered portfolio card filtering */
+[data-portfolio-filter="Production"]
+  [data-project-status]:not([data-project-status="Production"]),
+[data-portfolio-filter="Infrastructure proof"]
+  [data-project-status]:not([data-project-status="Infrastructure proof"]) {
+  display: none;
 }

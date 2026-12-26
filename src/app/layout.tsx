@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
 import { WebVitalsReporter } from "@/components/common/WebVitalsReporter";
 import { profile } from "@/data/profile";
+import { getRequestNonce } from "@/lib/nonce";
 import { buildSiteGraphJsonLd, safeJsonLdStringify } from "@/lib/seo-schema";
 import { getSiteUrl } from "@/lib/utils";
 import "@/styles/globals.css";
@@ -92,11 +93,15 @@ export const metadata: Metadata = {
 
 const siteGraphJsonLd = buildSiteGraphJsonLd();
 
-export default function RootLayout({
+const TRUSTED_TYPES_BOOTSTRAP = `if(window.trustedTypes&&window.trustedTypes.createPolicy&&!window.trustedTypes.defaultPolicy){window.trustedTypes.createPolicy("default",{createScriptURL:function(u){var p=new URL(u,window.location.origin);if(p.origin===window.location.origin)return u;throw new TypeError("Blocked untrusted script URL")}});}`;
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce = await getRequestNonce();
+
   return (
     <html
       lang="en"
@@ -104,13 +109,18 @@ export default function RootLayout({
     >
       <body className="min-h-screen font-sans">
         <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: TRUSTED_TYPES_BOOTSTRAP }}
+        />
+        <script
+          nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: safeJsonLdStringify(siteGraphJsonLd),
           }}
         />
         <div className="flex min-h-screen flex-col">
-          <SiteHeader />
+          <SiteHeader brandName={profile.name} />
           <main id="main-content" className="flex-1">
             {children}
           </main>

@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { ProjectCard } from "@/features/projects/ProjectCard";
-import type { ProjectCaseStudy } from "@/types/portfolio";
 
 type FilterValue = "all" | "Production" | "Infrastructure proof";
 
@@ -14,19 +12,16 @@ const filters: { value: FilterValue; label: string }[] = [
 ];
 
 export function ProjectFilterGrid({
-  items,
+  counts,
+  children,
 }: {
-  items: ProjectCaseStudy[];
+  counts: Record<FilterValue, number>;
+  children: React.ReactNode;
 }) {
   const [activeFilter, setActiveFilter] = React.useState<FilterValue>("all");
 
-  const filtered = React.useMemo(() => {
-    if (activeFilter === "all") return items;
-    return items.filter((item) => item.status === activeFilter);
-  }, [activeFilter, items]);
-
   return (
-    <div className="space-y-8">
+    <div data-portfolio-filter={activeFilter} className="space-y-8">
       <div
         role="group"
         aria-label="Filter projects by status"
@@ -34,11 +29,6 @@ export function ProjectFilterGrid({
       >
         {filters.map((filter) => {
           const isSelected = activeFilter === filter.value;
-          const count =
-            filter.value === "all"
-              ? items.length
-              : items.filter((item) => item.status === filter.value).length;
-
           return (
             <Button
               key={filter.value}
@@ -50,18 +40,14 @@ export function ProjectFilterGrid({
             >
               <span>{filter.label}</span>
               <span className="ml-1 font-mono text-[11px] opacity-80">
-                ({count})
+                ({counts[filter.value]})
               </span>
             </Button>
           );
         })}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {filtered.map((project) => (
-          <ProjectCard key={project.slug} project={project} />
-        ))}
-      </div>
+      {children}
     </div>
   );
 }

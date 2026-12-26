@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import type { ZodError } from "zod";
 import { getAuthenticatedAdmin, type SessionPayload } from "./session";
 
@@ -38,6 +39,11 @@ export function revalidatePortfolioPaths(
   revalidatePath: (path: string) => void,
   extraPaths: string[] = []
 ) {
+  try {
+    revalidateTag("portfolio-content");
+  } catch {
+    // Safe no-op outside Next request context
+  }
   for (const path of [
     "/",
     "/projects",

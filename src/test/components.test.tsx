@@ -7,6 +7,8 @@ import { SmartImage } from "@/components/common/SmartImage";
 import { HeroSection } from "@/features/home/HeroSection";
 import { FaqSection } from "@/features/home/FaqSection";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
+import { AboutProfileSection } from "@/features/home/AboutProfileSection";
+import { PortfolioSection } from "@/features/home/PortfolioSection";
 
 const pushMock = vi.fn();
 const refreshMock = vi.fn();
@@ -195,5 +197,28 @@ describe("Component Tests: SmartImage & Hero LCP Optimization", () => {
     expect(firstTrigger).toHaveAttribute("aria-expanded", "true");
     expect(firstTrigger).toHaveAttribute("aria-controls", "faq-panel-0");
     expect(screen.getByRole("region")).toHaveAttribute("id", "faq-panel-0");
+  });
+
+  it("ensures every <dl> direct child in AboutProfileSection contains strictly <dt> and <dd>", () => {
+    const { container } = render(<AboutProfileSection />);
+    const dls = container.querySelectorAll("dl");
+    expect(dls.length).toBeGreaterThan(0);
+
+    for (const dl of Array.from(dls)) {
+      for (const child of Array.from(dl.children)) {
+        expect(child.tagName).toBe("DIV");
+        const tags = Array.from(child.children).map((c) => c.tagName);
+        expect(tags).toEqual(["DT", "DD"]);
+      }
+    }
+  });
+
+  it("filters server-rendered PortfolioSection cards via data-portfolio-filter", () => {
+    const { container } = render(<PortfolioSection />);
+    const wrapper = container.querySelector("[data-portfolio-filter]");
+    expect(wrapper).toHaveAttribute("data-portfolio-filter", "all");
+
+    fireEvent.click(screen.getByRole("button", { name: /^production$/i }));
+    expect(wrapper).toHaveAttribute("data-portfolio-filter", "Production");
   });
 });

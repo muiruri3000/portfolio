@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -55,7 +54,11 @@ const navItems: NavItem[] = [
   },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({
+  brandName = "Joseph Muiruri",
+}: {
+  brandName?: string;
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
@@ -139,7 +142,7 @@ export function SiteHeader() {
           href="/"
           className="font-display text-[26px] font-bold leading-none tracking-tight text-white sm:text-[30px]"
         >
-          {profile.name}
+          {brandName}
         </Link>
 
         <nav

@@ -40,30 +40,39 @@ export function AboutProfileSection() {
                   </span>
                 </div>
 
-                <dl className="space-y-2 text-[15px] text-foreground">
-                  <div>
-                    <dt className="inline font-semibold text-heading">Name: </dt>
-                    <dd className="inline">{profile.fullName}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-semibold text-heading">Profile: </dt>
-                    <dd className="inline">{profile.headline}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-semibold text-heading">Email: </dt>
-                    <dd className="inline">
-                      <a
-                        href={`mailto:${profile.email}`}
-                        className="text-primary hover:underline"
-                      >
-                        {profile.email}
-                      </a>
-                    </dd>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>{profile.location}</span>
-                  </div>
+                <div className="space-y-2 text-[15px] text-foreground">
+                  <dl className="space-y-2">
+                    <div>
+                      <dt className="inline font-semibold text-heading">Name: </dt>
+                      <dd className="inline">{profile.fullName}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-semibold text-heading">Profile: </dt>
+                      <dd className="inline">{profile.headline}</dd>
+                    </div>
+                    <div>
+                      <dt className="inline font-semibold text-heading">Email: </dt>
+                      <dd className="inline">
+                        <a
+                          href={`mailto:${profile.email}`}
+                          className="text-primary hover:underline"
+                        >
+                          {profile.email}
+                        </a>
+                      </dd>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <dt className="sr-only">Location</dt>
+                      <dd className="flex items-center gap-1.5">
+                        <MapPin
+                          className="h-4 w-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <span>{profile.location}</span>
+                      </dd>
+                    </div>
+                  </dl>
+
                   <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-medium">
                     <a
                       href={profile.githubUrl}
@@ -91,7 +100,7 @@ export function AboutProfileSection() {
                       <span>Email</span>
                     </a>
                   </div>
-                </dl>
+                </div>
               </div>
 
               {/* Evidence-backed technical stack (no arbitrary percentage bars) */}

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Calendar, Clock } from "lucide-react";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { Badge } from "@/components/ui/badge";
 import { getArticlesData } from "@/lib/content";
+import { getRequestNonce } from "@/lib/nonce";
 import { safeJsonLdStringify } from "@/lib/seo-schema";
 import { getSiteUrl, withTrailingSlash } from "@/lib/utils";
 
@@ -38,7 +39,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ArticlesIndexPage() {
-  const articles = await getArticlesData();
+  const [articles, nonce] = await Promise.all([
+    getArticlesData(),
+    getRequestNonce(),
+  ]);
   const siteUrl = getSiteUrl();
 
   const collectionJsonLd = {
@@ -78,6 +82,7 @@ export default async function ArticlesIndexPage() {
   return (
     <section className="py-14 sm:py-20">
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: safeJsonLdStringify(collectionJsonLd),

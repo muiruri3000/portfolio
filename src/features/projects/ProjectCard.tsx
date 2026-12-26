@@ -10,7 +10,10 @@ export function ProjectCard({ project }: { project: ProjectCaseStudy }) {
   const isBadgeCover = project.coverImage.src.includes("/badges/");
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+    <Card
+      data-project-status={project.status}
+      className="group flex h-full flex-col overflow-hidden transition-all duration-200 hover:border-primary/40 hover:shadow-md"
+    >
       <Link
         href={`/projects/${project.slug}`}
         className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted/40"
