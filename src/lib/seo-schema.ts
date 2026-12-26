@@ -3,10 +3,19 @@ import type { ExternalArticle, ProjectCaseStudy } from "@/types/portfolio";
 import { getSiteUrl, parsePublishedDate } from "@/lib/utils";
 
 /**
- * Escapes `<` to prevent `</script>` injection inside inline JSON-LD tags.
+ * Escapes `<` (to prevent `</script>` breakouts) and encodes email `@` / `mailto:`
+ * using standard RFC 8259 JSON `\uXXXX` escapes so JSON.parse / Google Schema.org
+ * decode the exact string while Cloudflare's edge HTML scanner never injects
+ * un-nonced `email-decode.min.js`.
  */
 export function safeJsonLdStringify(payload: unknown): string {
-  return JSON.stringify(payload).replace(/</g, "\\u003c");
+  return JSON.stringify(payload)
+    .replace(/</g, "\\u003c")
+    .replace(/mailto:/gi, "mailto\\u003a")
+    .replace(
+      /([A-Za-z0-9._%+-])@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
+      "$1\\u0040$2"
+    );
 }
 
 export function buildSiteGraphJsonLd() {

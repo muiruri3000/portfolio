@@ -1,7 +1,11 @@
+import { ProtectedEmailText } from "@/components/common/ProtectedEmail";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { certifications, education, experience, profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 export function ResumeTimelineSection() {
+  const emailParts = splitEmailParts(profile.email);
+
   return (
     <section id="resume" className="py-[60px]">
       <div className="container space-y-12">
@@ -26,7 +30,12 @@ export function ResumeTimelineSection() {
                 </p>
                 <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-foreground">
                   <li>{profile.location}</li>
-                  <li>{profile.email}</li>
+                  <li>
+                    <ProtectedEmailText
+                      user={emailParts.user}
+                      domain={emailParts.domain}
+                    />
+                  </li>
                   <li>{profile.availability}</li>
                 </ul>
               </div>

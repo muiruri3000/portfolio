@@ -89,3 +89,15 @@ export function parsePublishedDate(
   }
   return new Date(`${fallbackIso}T00:00:00.000Z`);
 }
+
+export function splitEmailParts(email: string): {
+  user: string;
+  domain: string;
+} {
+  const idx = email.indexOf("@");
+  if (idx === -1) return { user: email, domain: "" };
+  return {
+    user: email.slice(0, idx),
+    domain: email.slice(idx + 1),
+  };
+}

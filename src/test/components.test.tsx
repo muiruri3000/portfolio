@@ -9,6 +9,7 @@ import { FaqSection } from "@/features/home/FaqSection";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
 import { AboutProfileSection } from "@/features/home/AboutProfileSection";
 import { PortfolioSection } from "@/features/home/PortfolioSection";
+import { ProtectedEmailLink } from "@/components/common/ProtectedEmail";
 
 const pushMock = vi.fn();
 const refreshMock = vi.fn();
@@ -220,5 +221,16 @@ describe("Component Tests: SmartImage & Hero LCP Optimization", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^production$/i }));
     expect(wrapper).toHaveAttribute("data-portfolio-filter", "Production");
+  });
+
+  it("upgrades ProtectedEmailLink href to mailto: after client mount while rendering full email visually", async () => {
+    const { container } = render(
+      <ProtectedEmailLink user="joseph.m.muiruri094" domain="gmail.com" />
+    );
+    expect(container.textContent).toBe("joseph.m.muiruri094@gmail.com");
+    const link = container.querySelector("a");
+    await waitFor(() => {
+      expect(link).toHaveAttribute("href", "mailto:joseph.m.muiruri094@gmail.com");
+    });
   });
 });

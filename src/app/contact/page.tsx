@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Clock, FileText, Github, Linkedin, Mail, MapPin } from "lucide-react";
+import {
+  ProtectedEmailLink,
+  ProtectedEmailText,
+} from "@/components/common/ProtectedEmail";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { ContactForm } from "@/features/contact/ContactForm";
 import { profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -19,6 +24,8 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const emailParts = splitEmailParts(profile.email);
+
   return (
     <section className="py-14 sm:py-20">
       <div className="container space-y-10">
@@ -40,16 +47,20 @@ export default function ContactPage() {
                 <CardTitle className="text-lg">Direct Channels</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <a
-                  href={`mailto:${profile.email}`}
+                <ProtectedEmailLink
+                  user={emailParts.user}
+                  domain={emailParts.domain}
                   className="flex items-center justify-between rounded-lg border border-border p-3.5 transition-colors hover:bg-muted/60"
                 >
                   <span className="flex items-center gap-2.5 font-medium text-foreground">
                     <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span>{profile.email}</span>
+                    <ProtectedEmailText
+                      user={emailParts.user}
+                      domain={emailParts.domain}
+                    />
                   </span>
                   <ArrowUpRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                </a>
+                </ProtectedEmailLink>
 
                 <a
                   href={profile.linkedinUrl}

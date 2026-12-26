@@ -82,10 +82,16 @@ describe("Technical SEO & Crawl Hygiene", () => {
 });
 
 describe("Structured Data (Schema.org JSON-LD)", () => {
-  it("escapes < characters in safeJsonLdStringify to prevent script breakouts", () => {
-    const serialized = safeJsonLdStringify({ title: "</script><script>alert(1)" });
+  it("escapes < and email tokens in safeJsonLdStringify while round-tripping cleanly via JSON.parse", () => {
+    const serialized = safeJsonLdStringify({
+      title: "</script><script>alert(1)",
+      email: "mailto:joseph.m.muiruri094@gmail.com",
+    });
     expect(serialized).not.toContain("</script>");
-    expect(serialized).toContain("\\u003c/script>");
+    expect(serialized).not.toContain("mailto:");
+    expect(serialized).not.toContain("muiruri094@gmail.com");
+    const parsed = JSON.parse(serialized) as { title: string; email: string };
+    expect(parsed.email).toBe("mailto:joseph.m.muiruri094@gmail.com");
   });
 
   it("builds enriched Person + WebSite graph with credentials and technical entities", () => {

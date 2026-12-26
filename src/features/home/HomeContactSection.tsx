@@ -1,9 +1,13 @@
 import { FileText, Mail, MapPin } from "lucide-react";
+import { ProtectedEmailLink } from "@/components/common/ProtectedEmail";
 import { SectionHeader } from "@/components/common/SectionHeader";
 import { ContactForm } from "@/features/contact/ContactForm";
 import { profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 export function HomeContactSection() {
+  const emailParts = splitEmailParts(profile.email);
+
   return (
     <section id="contact" className="py-[60px]">
       <div className="container space-y-10">
@@ -40,12 +44,11 @@ export function HomeContactSection() {
                 <h3 className="font-display text-[18px] font-bold text-heading">
                   Email Me
                 </h3>
-                <a
-                  href={`mailto:${profile.email}`}
+                <ProtectedEmailLink
+                  user={emailParts.user}
+                  domain={emailParts.domain}
                   className="mt-1 block break-all text-sm text-foreground hover:text-[#0062d1]"
-                >
-                  {profile.email}
-                </a>
+                />
               </div>
             </div>
 

@@ -5,7 +5,8 @@ import { CheckCircle2, Mail, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/fields";
-import { profile } from "@/data/profile";
+
+const FALLBACK_EMAIL = ["joseph.m.muiruri094", "gmail.com"].join("@");
 
 interface FormState {
   name: string;
@@ -80,7 +81,7 @@ export function ContactForm() {
         setStatus("error");
         setFeedback(
           data.error ||
-            `Unable to submit right now. Please email ${profile.email} directly so your message is not missed.`
+            `Unable to submit right now. Please email ${FALLBACK_EMAIL} directly so your message is not missed.`
         );
         return;
       }
@@ -91,7 +92,7 @@ export function ContactForm() {
     } catch {
       setStatus("error");
       setFeedback(
-        `Unable to submit right now. Please email ${profile.email} directly so your message is not missed.`
+        `Unable to submit right now. Please email ${FALLBACK_EMAIL} directly so your message is not missed.`
       );
     }
   }

@@ -93,7 +93,7 @@ export const metadata: Metadata = {
 
 const siteGraphJsonLd = buildSiteGraphJsonLd();
 
-const TRUSTED_TYPES_BOOTSTRAP = `if(window.trustedTypes&&window.trustedTypes.createPolicy&&!window.trustedTypes.defaultPolicy){window.trustedTypes.createPolicy("default",{createScriptURL:function(u){var p=new URL(u,window.location.origin);if(p.origin===window.location.origin)return u;throw new TypeError("Blocked untrusted script URL")}});}`;
+const TRUSTED_TYPES_BOOTSTRAP = `if(window.trustedTypes&&window.trustedTypes.createPolicy&&!window.trustedTypes.defaultPolicy){window.trustedTypes.createPolicy("default",{createHTML:function(h){if(/<(?:script|iframe|object|embed)\\b/i.test(h)||/\\bon[a-z]+\\s*=/i.test(h)||/javascript\\s*:/i.test(h)){throw new TypeError("Blocked unsafe HTML")}return h},createScriptURL:function(u){var p=new URL(u,window.location.origin);if(p.origin===window.location.origin)return u;throw new TypeError("Blocked untrusted script URL")}});}`;
 
 export default async function RootLayout({
   children,

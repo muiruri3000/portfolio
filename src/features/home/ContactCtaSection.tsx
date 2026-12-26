@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
+import {
+  ProtectedEmailLink,
+  ProtectedEmailText,
+} from "@/components/common/ProtectedEmail";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 export function ContactCtaSection() {
+  const emailParts = splitEmailParts(profile.email);
+
   return (
     <section aria-labelledby="cta-heading" className="py-16 sm:py-20">
       <div className="container">
@@ -21,22 +28,30 @@ export function ContactCtaSection() {
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Share your role, architecture challenge, or operational workflow. I respond directly from{" "}
-                <span className="font-mono text-foreground">{profile.email}</span>.
+                <ProtectedEmailText
+                  user={emailParts.user}
+                  domain={emailParts.domain}
+                  className="font-mono text-foreground"
+                />
+                .
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
-                <Link href="/contact">
+                <Link href="/contact/">
                   <span>Get in touch</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <a href={`mailto:${profile.email}`}>
+                <ProtectedEmailLink
+                  user={emailParts.user}
+                  domain={emailParts.domain}
+                >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   <span>Email directly</span>
-                </a>
+                </ProtectedEmailLink>
               </Button>
             </div>
           </div>

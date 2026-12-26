@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, Award, Github, Linkedin, Mail, MapPin } from "lucide-react";
+import { ProtectedEmailLink } from "@/components/common/ProtectedEmail";
 import { SmartImage } from "@/components/common/SmartImage";
 import { audiencePathways, certifications, profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 const coreStackGroups = [
   {
@@ -23,6 +25,8 @@ const coreStackGroups = [
 ];
 
 export function AboutProfileSection() {
+  const emailParts = splitEmailParts(profile.email);
+
   return (
     <section id="about" className="py-[60px]">
       <div className="container">
@@ -53,12 +57,11 @@ export function AboutProfileSection() {
                     <div>
                       <dt className="inline font-semibold text-heading">Email: </dt>
                       <dd className="inline">
-                        <a
-                          href={`mailto:${profile.email}`}
+                        <ProtectedEmailLink
+                          user={emailParts.user}
+                          domain={emailParts.domain}
                           className="text-primary hover:underline"
-                        >
-                          {profile.email}
-                        </a>
+                        />
                       </dd>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -92,13 +95,14 @@ export function AboutProfileSection() {
                       <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>LinkedIn</span>
                     </a>
-                    <a
-                      href={`mailto:${profile.email}`}
+                    <ProtectedEmailLink
+                      user={emailParts.user}
+                      domain={emailParts.domain}
                       className="inline-flex items-center gap-1 text-heading hover:text-primary"
                     >
                       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Email</span>
-                    </a>
+                    </ProtectedEmailLink>
                   </div>
                 </div>
               </div>

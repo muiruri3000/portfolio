@@ -1,17 +1,14 @@
 import Link from "next/link";
 import { FileText, Github, Linkedin, Mail } from "lucide-react";
+import { ProtectedEmailLink } from "@/components/common/ProtectedEmail";
 import { profile } from "@/data/profile";
+import { splitEmailParts } from "@/lib/utils";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const emailParts = splitEmailParts(profile.email);
 
   const socialLinks = [
-    {
-      href: `mailto:${profile.email}`,
-      label: "Email Joseph Muiruri",
-      icon: Mail,
-      external: false,
-    },
     {
       href: profile.githubUrl,
       label: "GitHub profile",
@@ -42,6 +39,14 @@ export function SiteFooter() {
         </p>
 
         <div className="flex items-center justify-center gap-3">
+          <ProtectedEmailLink
+            user={emailParts.user}
+            domain={emailParts.domain}
+            aria-label="Email Joseph Muiruri"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-primary"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+          </ProtectedEmailLink>
           {socialLinks.map((item) => {
             const Icon = item.icon;
             return (
