@@ -141,6 +141,7 @@ export function AboutProfileSection() {
                       <SmartImage
                         src={cert.badgeSrc}
                         alt={`${cert.name} badge`}
+                        sizes="36px"
                         loading="lazy"
                         className="h-9 w-9 object-contain"
                       />

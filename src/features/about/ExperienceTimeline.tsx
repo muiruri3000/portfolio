@@ -145,6 +145,7 @@ export function ExperienceTimeline() {
                   <SmartImage
                     src={cert.badgeSrc}
                     alt={`${cert.name} badge`}
+                    sizes="48px"
                     loading="lazy"
                     className="h-12 w-12 shrink-0 object-contain"
                   />

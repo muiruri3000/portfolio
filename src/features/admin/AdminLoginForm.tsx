@@ -76,7 +76,7 @@ export function AdminLoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@muiruri.top"
+              placeholder="Enter administrator email"
             />
           </div>
 

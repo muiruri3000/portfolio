@@ -9,7 +9,7 @@ export interface SmartImageProps
 
 /**
  * Lightweight, zero-JS-runtime responsive image helper:
- * - Serves pre-compressed WebP siblings (<picture>) when available (-81% payload)
+ * - Serves pre-compressed WebP siblings & responsive srcSet (<picture>) when available
  * - Injects intrinsic width & height attributes automatically (0.000 CLS)
  * - Uses async decoding + lazy loading by default, or eager + high fetchPriority when `priority` is true
  * - Consumes zero sharp/Node native image-resizing RAM inside constrained k3s pods
@@ -19,6 +19,7 @@ export function SmartImage({
   alt = "",
   width,
   height,
+  sizes,
   loading,
   decoding = "async",
   fetchPriority,
@@ -40,6 +41,7 @@ export function SmartImage({
       alt={alt}
       width={resolvedWidth}
       height={resolvedHeight}
+      sizes={sizes}
       loading={resolvedLoading}
       decoding={decoding}
       fetchPriority={resolvedFetchPriority}
@@ -48,9 +50,11 @@ export function SmartImage({
   );
 
   if (meta?.webp) {
+    const webpSource =
+      sizes && meta.webpSrcSet ? meta.webpSrcSet : meta.webp;
     return (
       <picture className="contents">
-        <source srcSet={meta.webp} type="image/webp" />
+        <source srcSet={webpSource} sizes={sizes} type="image/webp" />
         {imgElement}
       </picture>
     );

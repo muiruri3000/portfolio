@@ -3,6 +3,7 @@ export interface ImageMeta {
   width: number;
   height: number;
   webp: string;
+  webpSrcSet?: string;
 }
 
 export const IMAGE_MANIFEST: Record<string, ImageMeta> = {
@@ -24,17 +25,20 @@ export const IMAGE_MANIFEST: Record<string, ImageMeta> = {
   "/images/badges/aws-ccp.png": {
     "width": 240,
     "height": 240,
-    "webp": "/images/badges/aws-ccp.webp"
+    "webp": "/images/badges/aws-ccp.webp",
+    "webpSrcSet": "/images/badges/aws-ccp-96w.webp 96w, /images/badges/aws-ccp.webp 240w"
   },
   "/images/badges/aws-saa.png": {
     "width": 222,
     "height": 222,
-    "webp": "/images/badges/aws-saa.webp"
+    "webp": "/images/badges/aws-saa.webp",
+    "webpSrcSet": "/images/badges/aws-saa-96w.webp 96w, /images/badges/aws-saa.webp 222w"
   },
   "/images/badges/lfs158-kubernetes.png": {
     "width": 307,
     "height": 307,
-    "webp": "/images/badges/lfs158-kubernetes.webp"
+    "webp": "/images/badges/lfs158-kubernetes.webp",
+    "webpSrcSet": "/images/badges/lfs158-kubernetes-96w.webp 96w, /images/badges/lfs158-kubernetes.webp 307w"
   },
   "/images/projects/cleahub-boda.png": {
     "width": 1024,

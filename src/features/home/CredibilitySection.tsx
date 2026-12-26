@@ -34,6 +34,7 @@ export function CredibilitySection() {
                 <SmartImage
                   src={cert.badgeSrc}
                   alt={`${cert.name} badge`}
+                  sizes="56px"
                   loading="lazy"
                   className="h-14 w-14 shrink-0 rounded-md object-contain"
                 />

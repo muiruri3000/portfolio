@@ -161,7 +161,7 @@ export function ContactForm() {
                 required
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? "contact-email-error" : undefined}
-                placeholder="you@company.com"
+                placeholder="Enter your work or personal email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
