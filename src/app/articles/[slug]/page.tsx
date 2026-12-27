@@ -13,6 +13,7 @@ import {
   safeJsonLdStringify,
 } from "@/lib/seo-schema";
 import { getSiteUrl, parsePublishedDate, withTrailingSlash } from "@/lib/utils";
+import type { ExternalArticle } from "@/types/portfolio";
 
 export const revalidate = 3600;
 
@@ -70,8 +71,6 @@ export async function generateMetadata({
     },
   };
 }
-
-import type { ExternalArticle } from "@/types/portfolio";
 
 function getRelatedArticles(
   current: ExternalArticle,
