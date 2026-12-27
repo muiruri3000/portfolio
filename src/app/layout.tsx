@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Raleway, Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ScrollToTopButton } from "@/components/layout/ScrollToTopButton";
@@ -10,23 +10,25 @@ import { buildSiteGraphJsonLd, safeJsonLdStringify } from "@/lib/seo-schema";
 import { getSiteUrl } from "@/lib/utils";
 import "@/styles/globals.css";
 
-const fontRoboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const fontRoboto = localFont({
+  src: "./fonts/roboto-latin.woff2",
+  weight: "100 900",
   variable: "--font-roboto",
   display: "swap",
 });
 
-const fontRaleway = Raleway({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const fontRaleway = localFont({
+  src: "./fonts/raleway-latin.woff2",
+  weight: "100 900",
   variable: "--font-raleway",
   display: "swap",
 });
 
-const fontPoppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const fontPoppins = localFont({
+  src: [
+    { path: "./fonts/poppins-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-latin-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-poppins",
   display: "swap",
   preload: false,
