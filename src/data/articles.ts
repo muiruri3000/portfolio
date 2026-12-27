@@ -15,7 +15,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:
-      "A practical walkthrough of adding zero-cost Google OAuth 2.0 sign-in to a self-hosted Next.js 15, Prisma, and PostgreSQL admin panel on k3s — covering PKCE security, the 0.0.0.0:3000 container redirect trap, lightweight live database updates, GitOps queue conflicts, and the Cloudflare Email Obfuscation setting that breaks strict CSP.",
+      "How I added free Google Sign-In to my portfolio admin panel on Next.js, PostgreSQL, and k3s — written in plain English, including the four real bugs we hit after going live and the Cloudflare setting that broke strict browser security.",
     tags: [
       "OAuth 2.0",
       "Next.js",
@@ -26,95 +26,115 @@ export const articles: ExternalArticle[] = [
     ],
     sections: [
       {
-        heading: "Why Build Google Sign-In Directly (and for $0)?",
+        heading: "Why Use Google Sign-In (and Why It Costs $0)",
         paragraphs: [
-          "Managing a separate admin password on every web app adds friction and increases the risk of weak or reused passwords. With standard OAuth 2.0 and OpenID Connect, you let Google verify who the person is — without your website ever seeing their Google password.",
-          "Better yet, Google, Microsoft, and GitHub sign-in cost $0 for basic name-and-email scopes. Instead of adding a paid auth service or heavy third-party packages, I implemented Google Sign-In directly on my portfolio admin panel (muiruri.top) using standard fetch() calls, Node's built-in crypto module, and my existing HTTP-only session cookie.",
+          "Remembering a separate admin password for every website is annoying and risky. With Google Sign-In, you let Google confirm who is logging in — your website never sees or stores their Google password.",
+          "For basic sign-in (reading a user's name and email), Google, Microsoft, and GitHub are all completely free. Instead of paying for a login service or installing heavy extra packages, I built Google Sign-In directly into my portfolio (muiruri.top) using simple web requests, Node's built-in security tools, and the login cookie my site already used.",
         ],
       },
       {
-        heading: "The Core Security Rules That Keep an Admin Panel Safe",
+        heading: "How to Keep a Private Admin Panel Safe",
         paragraphs: [
-          "Before writing a single login button, a private admin panel needs strict rules so anyone with a random Google account cannot walk in:",
+          "Adding a Google button is easy; making sure random strangers cannot log into your admin panel is the important part. I put four simple safety checks in place:",
         ],
         bullets: [
           {
-            label: "Authorization Code + PKCE (S256):",
-            text: "Every login creates a random state value and a one-time PKCE verifier saved in short-lived HttpOnly, Secure, SameSite=Lax cookies (10-minute expiry). On callback, the server compares state in constant time to stop forged login requests.",
+            label: "One-time safety codes for every login:",
+            text: "Before sending someone to Google, my server creates two temporary random codes and hides them in short-lived browser cookies (valid for 10 minutes). When Google sends the user back, my server checks those codes match so nobody can fake a login.",
           },
           {
-            label: "Require email_verified === true:",
-            text: "Never trust an email address unless Google explicitly confirms it is verified.",
+            label: "Only accept verified emails:",
+            text: "My server rejects any sign-in where Google does not confirm the email address is verified.",
           },
           {
-            label: "Match returning users by Google's permanent sub ID:",
-            text: "Emails can change over time, while Google's sub claim does not. Storing (provider, providerUserId) in a dedicated OAuthAccount table keeps account linking reliable.",
+            label: "Match returning users by Google's permanent ID:",
+            text: "People can change their email address, but Google's internal user ID never changes. Saving that permanent ID in a small database table keeps logins reliable.",
           },
           {
-            label: "Strict admin allowlist (no auto-signup):",
-            text: "On a private CMS, never auto-create new AdminUser rows from OAuth. First-time linking is only allowed when the verified email already matches an active ADMIN record in PostgreSQL, and every success or failure is written to AuditLog.",
-          },
-        ],
-      },
-      {
-        heading: "Four Real Production Bugs Hit During Rollout",
-        paragraphs: [
-          "Everything passed locally on localhost:3000. Once deployed to my single-VPS k3s cluster behind Cloudflare and Traefik, four real-world issues showed up immediately:",
-        ],
-        bullets: [
-          {
-            label: "1. Redirecting users to https://0.0.0.0:3000/admin/:",
-            text: "Inside Docker, Next.js listens on HOSTNAME=0.0.0.0 and PORT=3000. Using new URL('/admin/', request.url) sent browsers to the container's internal address (ERR_CONNECTION_REFUSED). Fix: add a getPublicOrigin(requestUrl) helper that returns http://localhost:3000 in local dev and the real public domain (https://muiruri.top) in production.",
-          },
-          {
-            label: "2. Keeping server crypto out of client components:",
-            text: "Importing an OAuth error message map from a server helper that imports Node's crypto module pulls server code into browser bundles. Keep plain UI message maps inside client-safe files.",
-          },
-          {
-            label: "3. Updating PostgreSQL safely on a small k3s VPS:",
-            text: "Running npm install or prisma db push directly on a memory-limited production VPS risks crashing Traefik. Instead, run a tiny idempotent SQL command (ALTER TABLE ... and CREATE TABLE IF NOT EXISTS 'OAuthAccount' ...) directly through kubectl exec -i <postgres-pod> -- psql.",
-          },
-          {
-            label: "4. GitOps tag-bump collisions & Google Fonts CI flakes:",
-            text: "Two back-to-back pushes collided while updating k8s/deployment.yaml — fixed permanently by adding concurrency: { group: portfolio-deploy-${{ github.ref }}, cancel-in-progress: false }. Separately, Google Fonts rate-limited GitHub Actions runners (TypeError: Cannot read properties of null (reading '1')); downloading deduplicated variable .woff2 files into src/app/fonts/ and switching to next/font/local eliminated that flake forever.",
+            label: "Strict allowlist (no automatic sign-ups):",
+            text: "Strangers cannot create admin accounts. A Google account can only log in if its verified email already matches an active admin in my database. Every login attempt — allowed or blocked — is saved in the audit log.",
           },
         ],
       },
       {
-        heading: "NB: Cloudflare Email Obfuscation Breaks Strict CSP & Trusted Types",
+        heading: "Four Real Bugs We Hit After Going Live",
         paragraphs: [
-          "After signing in successfully, a subtle pair of errors appeared in the browser console on the logged-in /admin/ dashboard — even though /admin/login/ was completely clean:",
+          "Everything worked smoothly on my laptop. The moment we pushed to my live Kubernetes server behind Cloudflare, four practical problems appeared:",
         ],
         bullets: [
           {
-            label: "CSP violation:",
-            text: "Loading 'https://muiruri.top/cdn-cgi/scripts/.../cloudflare-static/email-decode.min.js' violated script-src 'self' 'nonce-...' 'strict-dynamic'.",
+            label: "1. Sending users to https://0.0.0.0:3000/admin/:",
+            text: "Inside a Docker container, Next.js listens on an internal address (0.0.0.0:3000) that a visitor's browser can never open. Building redirects from the raw request URL broke after login. The fix was a tiny helper function that always uses http://localhost:3000 locally and https://muiruri.top in production.",
           },
           {
-            label: "Trusted Types error:",
-            text: "Uncaught TypeError: Blocked unsafe HTML inside React 19's innerHTML path.",
+            label: "2. Mixing server code into browser components:",
+            text: "Putting login error messages inside the same file that imports Node's crypto tool risks pulling server-only code into the browser. Keeping plain text messages in the UI component keeps the browser bundle clean.",
           },
+          {
+            label: "3. Updating the database safely on a small server:",
+            text: "Running heavy Node or Prisma commands on a small live server can use up all its memory and knock other websites offline. Running a tiny SQL command directly with psql created the new OAuthAccount table in under two seconds.",
+          },
+          {
+            label: "4. Colliding deploys and flaky font downloads:",
+            text: "Two pushes finished close together and tried to edit k8s/deployment.yaml at the same time. Adding a concurrency queue in GitHub Actions made deploys wait their turn. Around the same time, Google Fonts started failing during builds, so I saved the font files directly inside the repo using next/font/local.",
+          },
+        ],
+      },
+      {
+        heading: "Important Note: Cloudflare Email Obfuscation and Strict Security",
+        paragraphs: [
+          "After signing in, the login page had zero errors — yet the logged-in /admin/ dashboard showed two confusing console errors: a blocked Cloudflare script called email-decode.min.js and a React Trusted Types error saying 'Blocked unsafe HTML'.",
         ],
         callout:
-          "NB — Check this Cloudflare setting whenever plain emails appear on a page with strict CSP: Cloudflare's Email Address Obfuscation rewrites plain email addresses in transit and injects its own un-nonced email-decode.min.js script. That both violates your CSP and creates a React hydration mismatch that trips Trusted Types. Fix: in Cloudflare Dashboard -> your domain -> Scrape Shield (or Security -> Settings), turn Email Address Obfuscation Off, then hard-refresh.",
+          "NB — Check this Cloudflare setting whenever plain emails appear on a page with strict security headers: Cloudflare's Email Address Obfuscation quietly edits email addresses on the page and injects its own helper script (email-decode.min.js). That triggers your Content Security Policy to block it and causes a mismatch when React wakes up the page. Fix: in Cloudflare Dashboard, open your domain → Scrape Shield (or Security → Settings), turn Email Address Obfuscation Off, and hard-refresh.",
       },
       {
-        heading: "Final Takeaway & Checklist",
-        paragraphs: [
-          "You do not need a paid SaaS provider to ship rock-solid Google Sign-In. Keep the implementation small, reuse your existing HTTP-only session cookie, enforce a strict server-side allowlist, never redirect with raw request.url inside containers, and double-check proxy features like Cloudflare Email Obfuscation when running strict CSP.",
-        ],
+        heading: "Quick Setup Checklist",
         bullets: [
           {
-            label: "Register callback URLs:",
-            text: "Add both https://<domain>/api/auth/oauth/google/callback and http://localhost:3000/api/auth/oauth/google/callback in Google Cloud Console.",
+            label: "Register your return addresses:",
+            text: "Add both https://<domain>/api/auth/oauth/google/callback and http://localhost:3000/api/auth/oauth/google/callback inside Google Cloud Console.",
           },
           {
-            label: "Store secrets in Kubernetes, never Git:",
-            text: "Patch GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET into your existing secret and trigger kubectl rollout restart.",
+            label: "Store secrets safely:",
+            text: "Save GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET inside Kubernetes Secrets — never in Git or chat — then restart the app pod.",
           },
           {
-            label: "Test in a clean browser:",
-            text: "Verify that an approved admin logs in cleanly, an unapproved Google account is rejected, and zero CSP or Trusted Types errors appear in DevTools.",
+            label: "Test both paths:",
+            text: "Confirm your approved admin email logs in cleanly, a different Google account gets blocked, and the browser console shows zero errors.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "OAuth 2.0 / OpenID Connect:",
+            text: "Standard, safe ways to let Google or Microsoft confirm a user's identity without your website ever seeing their password.",
+          },
+          {
+            label: "PKCE & State:",
+            text: "Two temporary random codes created at the start of each login to stop anyone from faking or hijacking the return trip from Google.",
+          },
+          {
+            label: "Allowlist:",
+            text: "A pre-approved list of users in your database who are permitted to access a private area like an admin panel.",
+          },
+          {
+            label: "Content Security Policy (CSP):",
+            text: "A browser safety header that lists exactly which scripts are allowed to run on your website.",
+          },
+          {
+            label: "Trusted Types:",
+            text: "A browser rule that checks HTML strings before placing them on the page, helping block script-injection attacks.",
+          },
+          {
+            label: "Hydration mismatch:",
+            text: "What happens when the HTML your browser received (for example, after Cloudflare edited an email) doesn't match what React expects to draw.",
+          },
+          {
+            label: "SQL / psql:",
+            text: "The simple command language and lightweight tool used to read or update tables directly inside a PostgreSQL database.",
           },
         ],
       },
@@ -129,7 +149,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "3 min read",
     summary:
-      "Incident report on diagnosing a live Grafana Blackbox HTTP 503 alert on ruirutitans.com caused by an expired imagePullSecret attached to public GHCR packages paired with strategy: Recreate — and the zero-downtime RollingUpdate fix that permanently eliminated the outage class.",
+      "How one expired login token accidentally took down the backend of ruirutitans.com with a 503 error — and the simple two-part fix that stops it from ever happening again.",
     tags: [
       "Kubernetes (k3s)",
       "Argo CD",
@@ -140,71 +160,71 @@ export const articles: ExternalArticle[] = [
     ],
     sections: [
       {
-        heading: "The Alert: HTTP 503 From Grafana Blackbox Exporter",
+        heading: "What Happened: A Sudden 503 Alert",
         paragraphs: [
-          "During a routine rollout on my single-node k3s cluster, Grafana's Blackbox Exporter fired an uptime alert: Status DOWN | HTTP Status Code: 503 | HTTP Version: 2 | SSL: YES.",
-          "A quick probe across every hosted domain showed the homepage at https://ruirutitans.com/ still returned HTTP 200, while backend-backed paths (/admin/login/ and /api/health/) returned 503 Service Unavailable directly from Traefik.",
+          "During a routine update on my server, my monitoring dashboard (Grafana) sent a warning email: ruirutitans.com was returning HTTP 503 — meaning the site was temporarily unavailable.",
+          "Checking each part of the site showed something interesting: the main homepage still loaded fine, while pages that needed the backend server (like login and the API) were down.",
         ],
       },
       {
-        heading: "The Root Cause: Two Small Defaults Compounding Into an Outage",
+        heading: "Why It Happened: Two Small Settings Working Together",
         paragraphs: [
-          "Inspecting pods and cluster events inside the ruirutitans namespace immediately revealed why Traefik had no available backend server:",
+          "When I checked the running app inside Kubernetes, two small settings had combined into an outage:",
         ],
         images: [
           {
             src: "/images/articles/k3s-ghcr-503-incident-architecture.png",
             alt: "Incident flow diagram comparing the expired ghcr-secret plus Recreate HTTP 503 outage against the permanent anonymous public GHCR pull and zero-downtime RollingUpdate fix.",
             caption:
-              "Before vs. after: removing an unnecessary expired imagePullSecret and switching the backend Deployment from Recreate to RollingUpdate (maxUnavailable: 0, maxSurge: 1) eliminates both 403 pull failures and zero-pod downtime.",
+              "Before vs. after: removing an unnecessary expired token and keeping the old server running until the new one is healthy prevents both pull failures and downtime.",
           },
         ],
         bullets: [
           {
-            label: "1. An expired imagePullSecret on public GHCR packages:",
-            text: "k8s/backend.yaml, k8s/frontend.yaml, and k8s/backup-cronjob.yaml still declared imagePullSecrets: [ghcr-secret]. Even though both ghcr.io/muiruri3000/ruirutitans-* packages were public, Kubernetes sent the expired PAT, causing GHCR's OAuth endpoint to reject the pull with 403 Forbidden (ImagePullBackOff).",
+            label: "1. An expired token on a public app package:",
+            text: "Even though the app's container images on GitHub (GHCR) were public — anyone could download them without logging in — the Kubernetes setup was still sending an old, expired access token. GitHub saw the bad token and refused the download with a 403 Forbidden error.",
           },
           {
-            label: "2. strategy: Recreate on the backend Deployment:",
-            text: "The frontend stayed online because its default RollingUpdate kept the previous 1/1 Running pod alive while the new pod failed to pull. By contrast, ruirutitans-backend used strategy: type: Recreate — killing the healthy old pod before pulling the new image and leaving 0 ready backends behind Traefik.",
+            label: "2. Killing the old backend before the new one was ready:",
+            text: "The frontend stayed online because it waited for the new version to start before removing the old one. The backend was set to 'Recreate', which stopped the healthy old server first and then got stuck with zero running servers when the download failed.",
           },
         ],
         callout:
-          "Key lesson: If a container image on GHCR is public, attaching an imagePullSecret does not make pulls safer — it turns a harmless expired personal access token into a production outage.",
+          "Key lesson: If your container image is public, do not attach a login token to download it. Otherwise, an expired token can silently break your next update.",
       },
       {
-        heading: "The Investigation & Verification Before Touching Production",
+        heading: "Quick Checks Before Making Changes",
         paragraphs: [
-          "Before removing any secret or changing rollout strategy, I ran two quick non-destructive checks:",
+          "Before touching the live setup, I ran two fast safety checks:",
         ],
         bullets: [
           {
-            label: "Confirmed anonymous GHCR pull succeeded:",
-            text: "Fetched an anonymous pull token from ghcr.io/token and ran a HEAD request against the commit-SHA manifest for both ruirutitans-backend and ruirutitans-frontend — both returned HTTP 200.",
+            label: "Tested downloading without a token:",
+            text: "Confirmed both the backend and frontend images downloaded cleanly from GitHub with no password or token.",
           },
           {
-            label: "Confirmed production DB was MySQL (not SQLite):",
-            text: "Verified DB_ENGINE=mysql in ruirutitans-config. Because local-path PVCs on a single-node k3s cluster can mount simultaneously on the same node, running a temporary surge replica during RollingUpdate carries zero SQLite file-lock risk.",
+            label: "Confirmed the database supports two running copies briefly:",
+            text: "Verified the site uses MySQL (not SQLite). That means having both the old and new backend running side by side for a few seconds during an update will not corrupt any data.",
           },
         ],
       },
       {
         heading: "The Permanent Fix",
         paragraphs: [
-          "I updated the Kubernetes manifests and GitHub Actions pre-flight checks in one atomic commit:",
+          "I fixed both issues in one small update:",
         ],
         bullets: [
           {
-            label: "Removed imagePullSecrets: [ghcr-secret]:",
-            text: "Dropped the expired secret reference from backend.yaml, frontend.yaml, backup-cronjob.yaml, and the deploy.yml pre-flight gate so public image pulls never depend on rotating PATs.",
+            label: "Removed the expired token:",
+            text: "Deleted the old imagePullSecrets line from the backend, frontend, backup job, and deploy workflow so public downloads never depend on an expiring token.",
           },
           {
-            label: "Switched ruirutitans-backend to zero-downtime RollingUpdate:",
-            text: "Replaced type: Recreate with type: RollingUpdate (maxUnavailable: 0, maxSurge: 1) so the existing pod keeps serving live traffic until the new replica passes startupProbe and readinessProbe.",
+            label: "Switched the backend to zero-downtime updates:",
+            text: "Changed the update style from Recreate to RollingUpdate (maxUnavailable: 0, maxSurge: 1). Now the old backend keeps serving visitors until the new one passes its health checks.",
           },
           {
-            label: "Cleaned up & verified the nightly backup CronJob:",
-            text: "Deleted the stuck ImagePullBackOff job pod and ran a live verification job from ruirutitans-backup-nightly to confirm it completed cleanly.",
+            label: "Verified backups:",
+            text: "Cleared out the stuck backup job and ran a fresh test backup to confirm it finished cleanly.",
           },
         ],
         code: {
@@ -219,19 +239,48 @@ export const articles: ExternalArticle[] = [
         },
       },
       {
-        heading: "Outcome & Guardrails Added",
+        heading: "The Result",
         bullets: [
           {
-            label: "Instant recovery across every probe:",
-            text: "All 7/7 Prometheus Blackbox Exporter targets (external HTTPS + internal cluster service probes) flipped back to HTTP 200, and both portfolio and ruirutitans returned to Synced / Healthy in Argo CD.",
+            label: "All 7 uptime checks turned green:",
+            text: "Every website path and internal health check returned HTTP 200 right away.",
           },
           {
-            label: "Backup pipeline verified:",
-            text: "Triggered a manual test job from ruirutitans-backup-nightly (ruirutitans-backup-verify) and confirmed 0/1 Completed.",
+            label: "Backups confirmed working:",
+            text: "The manual backup verification job finished with zero errors.",
           },
           {
-            label: "Permanent ops guardrail:",
-            text: "Documented the rule across deployment guardrails: never attach imagePullSecrets to public ghcr.io Deployments, always validate edited YAML before push, and reserve Recreate strictly for single-writer SQLite workloads.",
+            label: "New permanent rule:",
+            text: "Only use Recreate if a database strictly forbids two running copies at once (like SQLite), and never attach login tokens to public container images.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "HTTP 503:",
+            text: "A server message meaning the website is temporarily unavailable, usually because the backend program is stopped or restarting.",
+          },
+          {
+            label: "GHCR (GitHub Container Registry):",
+            text: "GitHub's storage area where packaged versions of your app (container images) live before being downloaded to your server.",
+          },
+          {
+            label: "imagePullSecret / PAT:",
+            text: "A saved password or Personal Access Token that lets Kubernetes download private images; it isn't needed for public ones and breaks if it expires.",
+          },
+          {
+            label: "RollingUpdate vs. Recreate:",
+            text: "RollingUpdate starts the new version before stopping the old one (zero downtime); Recreate stops the old version first, leaving a brief gap.",
+          },
+          {
+            label: "Pod:",
+            text: "The smallest running unit in Kubernetes — usually a single copy of your app.",
+          },
+          {
+            label: "Grafana Blackbox Exporter:",
+            text: "A monitoring helper that visits your websites on a schedule and alerts you if one stops responding.",
           },
         ],
       },
@@ -246,7 +295,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:
-      "A breakdown of the exact technical SEO, Core Web Vitals, caching, Schema.org @graph, Cloudflare edge hygiene, and 4/4 Agentic Browsing optimizations applied across six production platforms — why each fix mattered and the measurable benefits.",
+      "Why good Google rankings require more than titles and keywords — and the practical speed, structure, security, and AI-readiness fixes I applied across six live websites.",
     tags: [
       "Technical SEO",
       "Core Web Vitals",
@@ -257,98 +306,129 @@ export const articles: ExternalArticle[] = [
     ],
     sections: [
       {
-        heading: "Why Modern SEO Is an Engineering Problem",
+        heading: "Why SEO Is Really About How Your Site Is Built",
         paragraphs: [
-          "Most websites treat SEO as a last-minute checklist — add a title, paste a meta description, submit a sitemap, and hope search engines rank the page. Auditing six live production platforms across Next.js 15/16, Vite + React SPAs, Nginx/Kubernetes (k3s), Apache/cPanel, and Django revealed that the biggest ranking killers were silent engineering mistakes.",
-          "Canonical tags leaked from root layouts, single-page apps returned <!DOCTYPE html> on /robots.txt and /llms.txt, edge proxies mutated SSR HTML before React hydration, and unresized 2400px JPEGs delayed mobile LCP past 6 seconds.",
+          "Many teams treat search ranking (SEO) as a quick writing task: add a page title, write a short description, and hope Google puts the site at the top. When I audited six of my live websites, I found the biggest ranking problems were actually hidden engineering bugs.",
+          "Some pages accidentally told Google they were duplicates of the homepage. Missing text files returned full HTML web pages instead of simple instructions. Huge, unresized photos slowed phones down past 6 seconds. Fixing these behind-the-scenes basics made a much bigger difference than tweaking keywords.",
         ],
       },
       {
-        heading: "1. Crawl Hygiene & Canonical Architecture",
+        heading: "1. Clean Addresses and Clear Instructions for Search Engines",
         bullets: [
           {
-            label: "Trailing-slash alignment & root canonical fix:",
-            text: "Aligned every canonical tag, openGraph.url, sitemap <loc>, and internal link to trailing slashes, and moved alternates.canonical off RootLayout onto the homepage so subpages never inherit the root canonical and get de-indexed.",
+            label: "Fix duplicate homepage tags:",
+            text: "I moved the main canonical tag off the shared layout so every inner page tells Google its own true address instead of accidentally pointing back to the homepage.",
           },
           {
-            label: "Clean title templates & host canonicalization:",
-            text: "Returned bare page titles on child routes to avoid duplicate 'Page | Brand | Brand' titles and enforced permanent 308/301 redirects from www to apex.",
+            label: "Keep one consistent web address style:",
+            text: "Every link, sitemap entry, and redirect uses the same trailing-slash format and redirects www to the main domain so ranking strength is never split in two.",
           },
           {
-            label: "Real sitemap dates & robots.txt hygiene:",
-            text: "Disallowed /admin/, /api/, /dashboard/, and /healthz/ with X-Robots-Tag: noindex, nofollow headers, and emitted real lastModified dates in sitemap.xml so crawlers trust update signals.",
+            label: "Hide private pages and share real update dates:",
+            text: "Admin panels and internal APIs are blocked from search indexing, and sitemaps use real 'last updated' dates so crawlers know what actually changed.",
           },
         ],
         callout:
-          "Benefit: 100% first-hop indexability, zero wasted crawl budget, zero split ranking signals across duplicate URLs, and protected private routes.",
+          "Practical benefit: Search engines index the right pages on the first visit instead of wasting time on duplicates or private dashboards.",
       },
       {
-        heading: "2. Core Web Vitals & 1-Year Immutable Caching",
+        heading: "2. Much Faster Loading on Phones",
         bullets: [
           {
-            label: "Pre-compressed & disk-cached responsive WebP:",
-            text: "Generated WebP siblings and 64w/96w/128w thumbnails (-81.6% to -99.4% bytes) with explicit width/height attributes (0.000 CLS), plus an atomic disk-cached Pillow WebP resizer (?w=480&fmt=webp) for Django CMS uploads.",
+            label: "Smaller, right-sized images:",
+            text: "Converted heavy JPEGs to modern WebP format and generated small thumbnails for logos and cards, cutting image sizes by 81% to 99%. Adding exact width and height numbers stopped the page from jumping around while loading.",
           },
           {
-            label: "Faster LCP & zero render-blocking CSS:",
-            text: "Replaced duplicate blurred hero background-image layers with zero-byte CSS gradients, enabled experimental.inlineCss in Next.js 15/16, deferred non-critical fonts, and preloaded live hero slides in parallel with initial API fetches.",
+            label: "Show the main content right away:",
+            text: "Removed unnecessary decorative background images behind hero banners, loaded essential CSS inline, and told browsers to fetch the most important image first.",
           },
           {
-            label: "Long-lived caching & lean bundles:",
-            text: "Set Cache-Control: public, max-age=31536000, immutable on hashed bundles, SHA-256 media, and WhiteNoise (WHITENOISE_MAX_AGE=31536000). Split utilities out of large views and lazy-loaded modals to cut entry JS by 40%–89% and DOM size by 32.6%.",
+            label: "One-year browser caching and lighter code:",
+            text: "Configured repeat-visit caching for a full year on unchanged files and split large JavaScript bundles so phones download far less code up front.",
           },
         ],
         callout:
-          "Benefit: Single CMS photos dropped from 185.5 KiB to 6.8 KiB (-96.3%), header crests dropped from 270.6 KiB to 1.68 KiB (-99.4%), and 1-year caching eliminated 1,604 KiB of repeat-visit downloads without risking container OOMKills.",
+          "Real numbers: A single photo dropped from 185.5 KiB to 6.8 KiB (-96.3%), a header logo dropped from 270.6 KiB to 1.68 KiB (-99.4%), and caching saved 1,604 KiB on repeat visits.",
       },
       {
-        heading: "3. Structured Data (Schema.org @graph) & Topic Hubs",
+        heading: "3. Help Google and AI Understand What Your Site Is About",
         bullets: [
           {
-            label: "Entity-linked @id JSON-LD graphs:",
-            text: "Connected Person/Organization + WebSite nodes with route-specific SoftwareApplication, SportsTeam, ProfessionalService, TechArticle, FAQPage (synced directly to visible UI data), and BreadcrumbList schemas.",
+            label: "Structured data (Schema.org):",
+            text: "Added hidden machine-readable labels describing the business, articles, software apps, and FAQs — matching the exact text visible on screen.",
           },
           {
-            label: "XSS & edge-safe serialization:",
-            text: "Escaped <, mailto:, and @ as \\u003c, \\u003a, and \\u0040 inside JSON-LD — valid in every RFC 8259 parser while preventing script breakouts and Cloudflare HTML rewriting.",
+            label: "Safe formatting:",
+            text: "Escaped special characters like < and @ inside those data blocks so they stay valid and cannot be altered by security filters or proxies.",
           },
           {
-            label: "Topic hubs & social CTR cards:",
-            text: "Built indexable /articles/ hubs with bidirectional internal links to case studies, plus full OpenGraph and Twitter summary_large_image metadata.",
+            label: "Topic hubs and share previews:",
+            text: "Grouped articles into a clean hub linked to related case studies, and added clear preview titles and images for social media links.",
           },
         ],
         callout:
-          "Benefit: Richer search snippets, stronger entity authority for both Google Search and AI answer engines, and higher click-through rates when links are shared.",
+          "Practical benefit: Better search snippets, stronger trust with Google and AI tools, and more clicks when links are shared.",
       },
       {
-        heading: "4. Eliminating Edge Proxy & SPA Fallback Traps",
+        heading: "4. Stop Hidden Server Fallbacks From Breaking Crawlers",
         bullets: [
           {
-            label: "Cloudflare email-decode.min.js prevention:",
-            text: "Removed raw @ placeholders from HTML inputs and segmented visible emails via ProtectedEmail so Cloudflare never mutates SSR DOM or injects an un-nonced 550 ms blocking script before React hydration.",
+            label: "Return real 404s for missing helper files:",
+            text: "Single-page apps often send back the homepage HTML for any unknown address. Adding explicit rules ensures /robots.txt, /llms.txt, and /.well-known/* always return their real text/JSON files — never HTML.",
           },
           {
-            label: "Explicit 404 guards & CI dotfile fixes:",
-            text: "Blocked SPA index.html rewrites on /robots.txt, /sitemap.xml, /llms.txt, and /.well-known/*, and updated CI/SFTP pipelines (cp -R dist/. + include-hidden-files: true) so .htaccess and .well-known/ are never skipped.",
+            label: "Avoid proxy scripts changing your HTML:",
+            text: "Protected plain email addresses and checked Cloudflare settings so third-party helper scripts don't violate security headers or break React.",
           },
         ],
-        callout:
-          "Benefit: Eliminates 55-error Lighthouse robots.txt failures, stops HTML fallback responses on machine manifests, and preserves clean zero-error React hydration.",
       },
       {
-        heading: "5. Extending SEO to AI Search & 4/4 Agentic Browsing",
+        heading: "5. Get Ready for AI Assistants (4/4 Agentic Browsing)",
         bullets: [
           {
-            label: "/llms.txt & ARD v0.9 manifests:",
-            text: "Published concise Markdown summaries at /llms.txt and identical ARD v0.9 JSON catalogs at /.well-known/ard.json and /.well-known/ai-catalog.json, advertised via robots.txt Agentmap:, <link rel=\"ard\">, and HTTP Link headers.",
+            label: "Publish /llms.txt and ARD manifests:",
+            text: "Added a short, plain-text summary at /llms.txt plus a matching machine-readable catalog at /.well-known/ard.json so AI assistants can discover your site accurately.",
           },
           {
-            label: "Agentic accessibility tree hygiene:",
-            text: "Fixed <dl> structures (<dt>/<dd> only), sequential H1 -> H2 -> H3 headings, semantic buttons instead of <h3 role=\"button\">, labeled file inputs, 28x28px touch targets using GPU scaleX pills, and 0 axe-core contrast violations in both Light and Dark themes.",
+            label: "Fix accessibility structure:",
+            text: "Used proper heading order (H1 → H2 → H3), real buttons instead of clickable headings, larger tap targets (at least 24x24px), and readable contrast in both Light and Dark themes.",
           },
         ],
         callout:
-          "Bottom line: Modern SEO is the intersection of fast Core Web Vitals, unambiguous crawl and schema architecture, hardened zero-trust delivery, dual-theme accessibility, and 4/4 AI-agent discoverability.",
+          "Bottom line: Modern SEO is simply building a site that is fast, clear, secure, easy for people with screen readers to use, and easy for both Google and AI assistants to read.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Canonical tag:",
+            text: "A hidden note telling search engines which web address is the 'official' version of a page when duplicates might exist.",
+          },
+          {
+            label: "Core Web Vitals:",
+            text: "Google's speed and smoothness checks measuring how quickly a page loads, reacts to taps, and avoids jumping around.",
+          },
+          {
+            label: "WebP:",
+            text: "A modern image format that looks just as sharp as JPEG or PNG but takes up far less download space.",
+          },
+          {
+            label: "Caching:",
+            text: "Letting a visitor's browser remember unchanged files so the site loads almost instantly on their next visit.",
+          },
+          {
+            label: "Schema.org / JSON-LD:",
+            text: "A small hidden data card that explains to Google and AI tools who you are and what your page offers.",
+          },
+          {
+            label: "/llms.txt:",
+            text: "A short Markdown summary at the root of your website written specifically for AI assistants to read accurately.",
+          },
+          {
+            label: "ARD (Agentic Resource Discovery):",
+            text: "A standard JSON directory at /.well-known/ard.json that lists the tools and AI endpoints a website offers.",
+          },
+        ],
       },
     ],
   },
@@ -361,7 +441,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:
-      "A practical guide for business leaders and product teams on why Chrome Lighthouse 4/4 Agentic Browsing (llms.txt, ARD v0.9), Core Web Vitals, zero-trust CSP/Trusted Types security, and dual-theme WCAG AA testing directly drive AI search visibility, automation reliability, and conversions.",
+      "A plain-language guide for business owners and teams on why AI agents are now visiting your website alongside humans — and the practical benefits of passing Google's new 4/4 Agentic Browsing checks.",
     tags: [
       "Agentic AI",
       "Lighthouse",
@@ -372,133 +452,156 @@ export const articles: ExternalArticle[] = [
     ],
     sections: [
       {
-        heading: "1. What Changed: From Keyword Crawling to the Agentic Web",
+        heading: "1. A New Kind of Visitor Is Reading Your Website",
         paragraphs: [
-          "For the past decade, businesses tested websites for two visitors: humans on mobile phones and traditional search crawlers indexing keywords. Today, a third visitor is rapidly becoming the gatekeeper between your business and your customers: autonomous AI agents.",
-          "When a prospective buyer asks ChatGPT Search, Google AI Overviews, Claude, or Perplexity to compare vendors, verify capabilities, or inspect live platform status, an AI agent visits your domain on their behalf. Google Chrome's Lighthouse and PageSpeed Insights now explicitly grade websites on a dedicated Agentic Browsing (4/4) category alongside Performance, Accessibility, Best Practices, and SEO.",
+          "For years, websites were built for two kinds of visitors: people on phones and traditional search engines looking for keywords. Today, a third visitor is checking your business before a customer ever clicks: AI assistants.",
+          "When someone asks ChatGPT, Google AI Overviews, Claude, or Perplexity to compare companies or find a reliable service, an AI agent visits your site to summarize what you offer. Google's Lighthouse testing tool now includes a dedicated Agentic Browsing (4/4) score to measure how well AI agents can understand and use your website.",
         ],
         bullets: [
           {
-            label: "AI Answer Engines Summarize You Directly:",
-            text: "LLM-powered search engines read /llms.txt and entity-linked Schema.org JSON-LD first so they can cite your services accurately without burning crawl budgets or hallucinating outdated details.",
+            label: "AI tools read summaries first:",
+            text: "A clean /llms.txt summary and structured data help AI answer engines describe your services accurately instead of guessing.",
           },
           {
-            label: "Agent Registries Discover Live Capabilities:",
-            text: "Through Agentic Resource Discovery (/.well-known/ard.json), AI clients and enterprise registries automatically discover governed Model Context Protocol (MCP) servers and AI endpoints.",
+            label: "Directories discover your live tools:",
+            text: "A file at /.well-known/ard.json tells AI platforms which official tools or assistants your website supports.",
           },
           {
-            label: "Browser-Driving Agents Navigate Your Accessibility Tree:",
-            text: "Autonomous browser agents do not see CSS styling first — they read your DOM Accessibility Tree. Malformed definition lists (<dl>), skipped headings, or unnamed icon buttons cause agents to misclick or abandon your site for a competitor's.",
+            label: "AI browsers rely on clear labels:",
+            text: "Instead of looking at colors, automated agents read your page's underlying structure. Missing button labels or messy headings make them click the wrong thing — or leave.",
           },
         ],
         callout:
-          "Most production websites today — even visually polished ones — fail Agentic Browsing out of the box because SPA fallbacks return <!DOCTYPE html> where AI agents expect Markdown (/llms.txt) or ARD JSON (/.well-known/ard.json).",
+          "Many good-looking websites fail these new checks simply because their server accidentally sends back a regular HTML webpage when an AI asks for /llms.txt or /.well-known/ard.json.",
       },
       {
-        heading: "2. How an Agent-Ready, Speed-Hardened Web Platform Works",
+        heading: "2. How a Fast, Agent-Ready Website Fits Together",
         paragraphs: [
-          "An agent-ready web architecture serves human visitors, LLM answer engines, and automated agent registries from one fast, zero-trust edge layer while keeping live database access strictly behind a governed MCP gateway.",
+          "The goal is to serve people, search engines, and AI assistants cleanly from the same fast, well-protected setup — without exposing private database data.",
         ],
         images: [
           {
             src: "/images/articles/agentic-web-readiness-architecture.png",
             alt: "Reference architecture for an agent-ready and speed-hardened web platform combining Edge CDN, CSP Nonces, Trusted Types, /llms.txt, ARD v0.9, responsive WebP media resizing, and a governed MCP gateway.",
             caption:
-              "End-to-end architecture connecting human visitors, LLM crawlers, and ARD registries through HTTP/3 caching, zero-trust CSP/Trusted Types, /llms.txt + /.well-known/ard.json discovery, responsive WebP media, and a scoped MCP gateway.",
+              "One clean architecture serving humans, AI answer engines, and automated registries with fast caching, strict browser security, and controlled tool access.",
           },
         ],
         bullets: [
           {
-            label: "1. Unified Edge Entry:",
-            text: "Mobile visitors, LLM search crawlers, and ARD registries hit HTTP/3 with 1-year immutable asset caching.",
+            label: "Fast shared front door:",
+            text: "Modern caching keeps static files quick for everyone on mobile and desktop.",
           },
           {
-            label: "2. Zero-Trust Browser Security:",
-            text: "Per-request cryptographic CSP nonces (no 'unsafe-inline'), Trusted Types (TrustedHTML & TrustedScriptURL), COOP, and HSTS preload protect against DOM-based XSS.",
+            label: "Strong browser security:",
+            text: "Strict Content Security Policy headers and Trusted Types block unwanted or injected scripts.",
           },
           {
-            label: "3. Dedicated Discovery Tier:",
-            text: "/llms.txt and /.well-known/ard.json return verified Markdown and ARD v0.9 JSON — never SPA HTML fallbacks — while UI pages expose clean WCAG AA semantics and JSON-LD.",
+            label: "Clear discovery files:",
+            text: "/llms.txt and /.well-known/ard.json always return valid Markdown and JSON — never accidental web pages.",
           },
           {
-            label: "4. Responsive Media & Governed MCP:",
-            text: "Disk-cached WebP resizers cut image payloads by 85–96%, while /api/mcp/ exposes deterministic, permission-checked tools instead of brittle HTML scraping.",
+            label: "Right-sized images and safe AI tools:",
+            text: "Compressed WebP images cut page weight dramatically, while an authenticated MCP gateway lets AI tools answer questions safely without raw database access.",
           },
         ],
       },
       {
-        heading: "3. Five Business Benefits of Ramping Up These Tests Now",
+        heading: "3. Five Practical Benefits for Businesses",
         bullets: [
           {
-            label: "Higher Visibility in AI Search & Answers:",
-            text: "ChatGPT Search, Google AI Overviews, Perplexity, and Claude read /llms.txt and clean semantic trees to cite your site accurately instead of skipping JS-heavy pages.",
+            label: "Better visibility in AI answers:",
+            text: "AI search tools can cite your real services and strengths clearly instead of skipping hard-to-read pages.",
           },
           {
-            label: "Zero-Friction Agent & MCP Discovery:",
-            text: "ARD v0.9 (/.well-known/ard.json) lets agent registries and desktop/IDE MCP clients discover and integrate your services without manual configuration.",
+            label: "Easier future integrations:",
+            text: "Publishing standard discovery files lets AI assistants connect to your public tools without custom setup every time.",
           },
           {
-            label: "Sub-Second Mobile Speed & Lower Bandwidth Costs:",
-            text: "Responsive WebP delivery, parallel API + LCP preloading, and 1-year immutable caching eliminate multi-second delays and repeat-visit re-downloads.",
+            label: "Faster phones and lower data use:",
+            text: "Right-sized images and long-term caching save visitors real mobile data and reduce waiting time.",
           },
           {
-            label: "Enterprise Security & Hydration Stability:",
-            text: "Enforcing CSP nonces, Trusted Types, COOP, and Cloudflare email-obfuscation hygiene eliminates DOM XSS sinks and prevents third-party edge scripts from breaking React hydration.",
+            label: "Fewer security and layout bugs:",
+            text: "Automated browser checks catch broken scripts, blocked headers, and surprise third-party edits before customers see them.",
           },
           {
-            label: "100/100 Dual-Theme Accessibility & Legal Protection:",
-            text: "Testing Light and Dark modes with axe-core catches low-contrast badges, untappable 8px mobile buttons, and skipped heading levels before customers or agents hit them.",
+            label: "Better accessibility for everyone:",
+            text: "Testing both Light and Dark modes ensures text is readable, buttons are easy to tap, and screen readers work smoothly.",
           },
         ],
       },
       {
-        heading: "4. Real Production Benchmarks Across Live Deployments",
+        heading: "4. Real Results From Live Websites",
         paragraphs: [
-          "Applying this automated verification suite across live Next.js, Vite/React, Nginx/k3s, and Django production platforms produced immediate, measurable improvements:",
+          "Applying these checks across live Next.js, React, Nginx/k3s, and Django sites produced clear gains:",
         ],
         bullets: [
           {
-            label: "Image & Brand Crest Savings:",
-            text: "Single CMS photos dropped from 185.5 KiB (2400px JPEG) to 6.8 KiB (480w WebP, -96.3%), and header logos dropped from 270.6 KiB to 1.68 KiB (-99.4%).",
+            label: "Much smaller images:",
+            text: "A single uploaded photo dropped from 185.5 KiB to 6.8 KiB (-96.3%), and a header logo dropped from 270.6 KiB to 1.68 KiB (-99.4%).",
           },
           {
-            label: "Repeat-Visit Cache Gains:",
-            text: "Upgrading WhiteNoise and SHA-256 media headers from default 4-hour TTLs to 1-year immutable caching eliminated 1,604 KiB of redundant downloads.",
+            label: "Faster repeat visits:",
+            text: "Switching to 1-year caching saved 1,604 KiB of unnecessary downloads.",
           },
           {
-            label: "Lighter Bundles & DOM:",
-            text: "Lazy-loading secondary views, splitting pure utilities out of view files, and paginating large lists cut entry JS bundles by 40%–89% and reduced DOM elements by 32.6%.",
+            label: "Lighter pages:",
+            text: "Splitting heavy code and showing fewer items at once cut initial JavaScript by 40%–89% and trimmed page elements by 32.6%.",
           },
           {
-            label: "Verified Scores:",
-            text: "Achieved 100 Best Practices, 100 SEO, 0 axe-core WCAG AA violations across Light and Dark modes, and 4/4 Chrome Lighthouse Agentic Browsing.",
+            label: "Top audit scores:",
+            text: "Reached 100 Best Practices, 100 SEO, zero accessibility contrast issues in both themes, and 4/4 Agentic Browsing.",
           },
         ],
-        callout:
-          "Subtle bug caught only by automated browser testing: a single raw placeholder email inside an HTML <input> caused Cloudflare's edge proxy to rewrite the DOM before React hydration and inject an un-nonced blocking script — triggering CSP violations, React 19 TrustedHTML errors, and a 550 ms delay simultaneously.",
       },
       {
-        heading: "5. Recommended 5-Gate Production Readiness Checklist",
+        heading: "5. Five Simple Checks to Add to Every Release",
         bullets: [
           {
-            label: "Gate 1 — Agentic Discovery (4/4):",
-            text: "Publish and validate /llms.txt, /.well-known/ard.json, /.well-known/ai-catalog.json, and explicit Nginx 404 guards against SPA HTML fallbacks.",
+            label: "1. AI discovery files:",
+            text: "Make sure /llms.txt and /.well-known/ard.json exist and return real Markdown/JSON.",
           },
           {
-            label: "Gate 2 — Core Web Vitals Speed:",
-            text: "Enforce responsive WebP with explicit width/height (0.000 CLS), inline critical CSS, parallel LCP preload, and 1-year immutable cache lifetimes.",
+            label: "2. Speed basics:",
+            text: "Use WebP images with fixed sizes, inline critical CSS, and long-term caching.",
           },
           {
-            label: "Gate 3 — Zero-Trust Browser Security:",
-            text: "Ship CSP nonces (or script-src 'self' with externalized bootstrap), TrustedHTML/TrustedScriptURL policies, COOP, and HSTS preload with zero console alerts.",
+            label: "3. Security checks:",
+            text: "Confirm strict CSP and Trusted Types run with zero console warnings.",
           },
           {
-            label: "Gate 4 — Dual-Theme WCAG AA Accessibility:",
-            text: "Verify 0 axe-core violations in both Light and Dark modes, 24x24px+ touch targets with GPU scaleX indicators, sequential headings, and clean <dl> trees.",
+            label: "4. Accessibility in both themes:",
+            text: "Check readable colors, 24x24px+ tap targets, and clean heading order in Light and Dark modes.",
           },
           {
-            label: "Gate 5 — Continuous CI Regression Gates:",
-            text: "Automate schema validators, Headless Chrome checks, and synthetic uptime probes on every release so no future upload or deploy silently degrades scores.",
+            label: "5. Automated testing:",
+            text: "Run these checks on every deploy so future updates never quietly undo your progress.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "AI Agent:",
+            text: "An automated AI program that visits websites, reads information, or performs tasks on behalf of a human user.",
+          },
+          {
+            label: "Lighthouse:",
+            text: "Google's free website grading tool that checks speed, accessibility, security, SEO, and AI readiness.",
+          },
+          {
+            label: "Accessibility Tree:",
+            text: "The simplified map of headings, buttons, and labels that both screen readers and AI browsers use to navigate a page.",
+          },
+          {
+            label: "MCP (Model Context Protocol):",
+            text: "A standard way to give AI assistants safe, permission-checked access to specific business tools instead of raw databases.",
+          },
+          {
+            label: "WCAG AA:",
+            text: "The widely accepted standard for making websites readable and usable for people with visual or motor differences.",
           },
         ],
       },
@@ -513,42 +616,42 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "3 min read",
     summary:
-      "A plain-language incident report on upgrading muiruri.top to a full-stack PostgreSQL CMS, tracking down why Prisma failed to reach an otherwise healthy Postgres pod, and the 4-line Kubernetes DNS fix that solved it.",
+      "A plain-English story of why my Next.js app couldn't find a healthy Postgres database inside Kubernetes — and the tiny 4-line fix that solved it immediately.",
     tags: ["Kubernetes (k3s)", "Alpine Linux", "DNS", "Prisma", "PostgreSQL", "Debugging"],
     sections: [
       {
-        heading: "What I Was Trying to Achieve",
+        heading: "What I Was Building",
         paragraphs: [
-          "I was upgrading my portfolio (muiruri.top) from a static website into a full-stack Next.js + Prisma + PostgreSQL application with an authenticated /admin CMS supporting full Create, Read, Update, and Delete (CRUD) operations for projects, articles, profile details, and a contact inquiries inbox.",
+          "I was upgrading my portfolio (muiruri.top) from a simple static site into a full-stack app using Next.js, Prisma, and PostgreSQL, complete with a private /admin dashboard for managing projects, articles, and contact messages.",
         ],
       },
       {
-        heading: "The Problem",
+        heading: "The Strange Problem",
         paragraphs: [
-          "Both the Next.js web pod and the PostgreSQL pod were running cleanly in the same Kubernetes namespace, and testing a direct TCP connection to PostgreSQL's internal ClusterIP (10.43.56.88:5432) succeeded immediately.",
-          "Yet every time Prisma tried to connect using the standard Kubernetes service address (portfolio-postgres-svc.portfolio.svc.cluster.local:5432), it failed with Can't reach database server and ENOTFOUND — and /api/health reported database: unreachable.",
+          "Both the website and the PostgreSQL database were running happily inside Kubernetes. Connecting directly to the database's number address (10.43.56.88:5432) worked right away.",
+          "Yet whenever the website tried using the database's friendly internal name (portfolio-postgres-svc.portfolio.svc.cluster.local), it failed with 'Can't reach database server' and ENOTFOUND.",
         ],
       },
       {
-        heading: "The Root Cause (In Plain Language)",
+        heading: "Why It Happened (In Plain English)",
         paragraphs: [
-          "By default, Kubernetes configures every container's /etc/resolv.conf with options ndots:5 — meaning any web address with fewer than 5 dots is treated as an incomplete name, so the container appends every search domain in the list before trying the address directly.",
-          "My VPS host injected three ISP search domains (is.cc, trouble-free.net, interserver.net) into that search list. Because portfolio-postgres-svc.portfolio.svc.cluster.local has 4 dots (less than 5), Alpine Linux's musl DNS resolver queried all of those ISP search domains in parallel. When one of them failed, musl aborted the entire lookup with ENOTFOUND — even though CoreDNS knew the exact IP address all along (which we proved by calling dns.resolve4 directly and getting 10.43.56.88 immediately).",
+          "Think of DNS like a phone book that turns friendly names into number addresses. By default, Kubernetes sets a rule called ndots:5 — which means any name with fewer than 5 dots is treated as 'incomplete', so the container tries sticking extra host company domains onto the end of it first.",
+          "My server provider added three extra domains to that search list. Because the database's internal name only has 4 dots, Alpine Linux tried all those extra domains at the same time. When one failed, Alpine gave up on the entire lookup — even though Kubernetes' own phone book knew the exact address all along.",
         ],
       },
       {
-        heading: "The Eventual Solution",
+        heading: "The Simple Fix",
         paragraphs: [
-          "We made two clean, permanent fixes:",
+          "Two small adjustments solved it permanently:",
         ],
         bullets: [
           {
-            label: "Lowered ndots from 5 to 2 in k8s/deployment.yaml:",
-            text: "Added dnsConfig.options with ndots: \"2\" so any hostname with 2 or more dots (including every internal Kubernetes service FQDN) is resolved directly by CoreDNS without ever touching the VPS's ISP search domains.",
+            label: "Lowered ndots from 5 to 2:",
+            text: "Told Kubernetes that any address with 2 or more dots is already complete, so the app looks it up directly without adding extra provider domains.",
           },
           {
-            label: "Allowed internal k3s pod-to-service routing in UFW & separated health probes:",
-            text: "Added internal ufw route allow rules for 10.42.0.0/16 -> 10.43.0.0/16, pointed Kubernetes liveness probes at a fast process-only /healthz/ route, and bundled a lightweight zero-RAM seed script directly inside the container.",
+            label: "Checked firewall and health checks:",
+            text: "Allowed internal pod-to-service traffic in UFW and pointed the restart health check at a lightweight /healthz/ page so a brief database hiccup never restarts the whole website.",
           },
         ],
         code: {
@@ -561,31 +664,52 @@ export const articles: ExternalArticle[] = [
         },
       },
       {
-        heading: "The Effect",
+        heading: "Bonus Fix: Stopping Random Cloudflare 521 Errors",
         paragraphs: [
-          "The moment Argo CD rolled out the 4-line dnsConfig update, Prisma resolved PostgreSQL instantly, the schema and admin account seeded in under one second using ~20 MB of RAM, and https://muiruri.top/api/health/ flipped to {\"status\":\"ok\",\"database\":\"connected\"}.",
-        ],
-        callout:
-          "Takeaway: Whenever an Alpine Linux container on Kubernetes fails DNS lookups while direct IP connections succeed, inspect /etc/resolv.conf and set dnsConfig ndots: 2 — it eliminates both mysterious ENOTFOUND errors and wasted DNS round-trips.",
-      },
-      {
-        heading: "Follow-Up Incident: Stopping Intermittent Cloudflare 521s (Traefik 2s Probe Loop)",
-        paragraphs: [
-          "Right after Postgres connected, we noticed intermittent Cloudflare 521 (Web server is down) errors — Traefik had restarted 71 times in 22 hours with Exit Code 137.",
-          "Inspecting the pod events showed the exact cause: the VPS only had a 511 MiB swap partition (96% full), causing brief 2–3 second swap/CPU pauses under load. Traefik's default k3s livenessProbe had a strict 2-second timeout on /ping, so every brief pause caused kubelet to kill and restart Traefik — briefly dropping every hosted domain.",
+          "Right after the database connected, we noticed occasional Cloudflare 521 ('web server down') errors. Checking the logs showed Traefik — the traffic router in front of every site — had restarted 71 times in 22 hours.",
+          "The server only had 511 MiB of emergency memory (swap) and it was 96% full. Every tiny 2–3 second pause tripped Traefik's strict 2-second health check, causing Kubernetes to kill and restart it.",
         ],
         bullets: [
           {
-            label: "Tuned Traefik via k3s HelmChartConfig:",
-            text: "Applied an upgrade-safe HelmChartConfig in kube-system raising Traefik's liveness and readiness probe timeouts to 10s (periodSeconds: 15, failureThreshold: 6) with explicit CPU/memory requests.",
+            label: "Gave Traefik more breathing room:",
+            text: "Raised its health-check timeout from 2 seconds to 10 seconds using an upgrade-safe HelmChartConfig.",
           },
           {
-            label: "Expanded VPS swap headroom:",
-            text: "Added a persistent 2 GB swapfile (bringing total swap to 2.5 GiB with 1.2 GiB free) so brief memory spikes no longer thrash.",
+            label: "Added extra swap memory:",
+            text: "Expanded swap space by 2 GB so brief spikes no longer freeze the router.",
           },
         ],
         callout:
-          "Result: Traefik stabilized at 0 restarts, all hosted domains returned HTTP 200 consistently, and https://muiruri.top/admin/login went live smoothly.",
+          "Result: The database connected instantly, Traefik stayed rock solid at 0 restarts, and every hosted website returned HTTP 200 consistently.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "DNS:",
+            text: "The internet's phone book that translates friendly names (like muiruri.top) into numeric IP addresses.",
+          },
+          {
+            label: "ndots:",
+            text: "A setting telling a container how many dots an address needs before looking it up directly instead of trying extra search domains.",
+          },
+          {
+            label: "CoreDNS:",
+            text: "Kubernetes' built-in phone book that knows the internal address of every running service.",
+          },
+          {
+            label: "Alpine Linux (musl):",
+            text: "A tiny, lightweight version of Linux commonly used in Docker containers to save disk space and memory.",
+          },
+          {
+            label: "Swap:",
+            text: "Extra overflow space on the hard drive that acts as temporary backup memory when RAM fills up.",
+          },
+          {
+            label: "Traefik:",
+            text: "The front-door traffic router on k3s that sends each domain name (like muiruri.top or ruirutitans.com) to the right app.",
+          },
+        ],
       },
     ],
   },
@@ -598,51 +722,61 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "2 min read",
     summary:
-      "What happened when running npm ci directly on a 5.3 GiB single-VPS k3s cluster maxed out swap, knocked Traefik into CrashLoopBackOff across all hosted sites, and how we recovered cleanly in 30 seconds.",
+      "How running a single npm ci command directly on a small live server maxed out its memory, briefly knocked every site offline, and how we recovered in 30 seconds.",
     tags: ["Kubernetes (k3s)", "Traefik", "Postmortem", "Linux Ops", "DevOps"],
     sections: [
       {
         heading: "What I Was Trying to Do",
         paragraphs: [
-          "I was upgrading my portfolio (muiruri.top) from a static Next.js site into a full-stack Next.js + Prisma + PostgreSQL application with an authenticated /admin CMS on my single-node k3s VPS — and needed to push the schema and seed the new database.",
+          "While upgrading my portfolio (muiruri.top) to use a live PostgreSQL database on my single Linux server, I needed to push the new database structure and add my first admin account.",
         ],
       },
       {
-        heading: "The Process",
+        heading: "What Went Wrong",
         paragraphs: [
-          "I deployed a lightweight postgres:16-alpine pod in the portfolio namespace, shipped the new Node 22 standalone container via GitHub Actions → GHCR → Argo CD, and ran npm ci && npx prisma db push && npm run db:seed directly on the VPS host over kubectl port-forward.",
+          "My server has 5.3 GiB of memory shared across four live groups of apps: ruirutitans, portfolio, monitoring, and argocd.",
+          "To run a database setup command quickly, I ran npm ci right on the live server itself. Installing all those Node packages ate up all available RAM and overflow memory (swap) in seconds. Under that pressure, Traefik — the traffic router for every site — crashed and kept restarting, briefly taking down muiruri.top, ruirutitans.com, and grafana.muiruri.top at once.",
         ],
       },
       {
-        heading: "The Snag Hit",
-        paragraphs: [
-          "Running npm ci directly on a 5.3 GiB VPS already hosting 4 production namespaces (ruirutitans, portfolio, monitoring, and argocd) spiked memory and maxed out swap (511Mi / 511Mi). Under memory pressure, Traefik (the cluster's Ingress controller) dropped into CrashLoopBackOff — instantly taking down every site on the server (muiruri.top, ruirutitans.com, and grafana.muiruri.top).",
-        ],
-      },
-      {
-        heading: "The Correction",
+        heading: "The 30-Second Recovery",
         bullets: [
           {
-            label: "Stop the memory hog:",
-            text: "Killed the host npm process (pkill -f npm) and removed /root/portfolio/node_modules.",
+            label: "1. Stopped the heavy process:",
+            text: "Cancelled the npm command immediately and deleted the temporary node_modules folder from the server.",
           },
           {
-            label: "Verify root cause:",
-            text: "Inspected kubectl logs -n kube-system -l app.kubernetes.io/name=traefik --previous to confirm a memory-pressure crash rather than a bad Ingress config.",
+            label: "2. Confirmed the cause:",
+            text: "Checked Traefik's previous logs to verify it crashed from memory pressure rather than a bad routing setting.",
           },
           {
-            label: "Restore Ingress cleanly:",
-            text: "Ran kubectl rollout restart deploy/traefik -n kube-system.",
+            label: "3. Restarted Traefik cleanly:",
+            text: "Ran kubectl rollout restart deploy/traefik -n kube-system. Every website came right back online within seconds with zero data lost.",
           },
-        ],
-      },
-      {
-        heading: "The Result & Takeaway",
-        paragraphs: [
-          "Traefik rolled out cleanly in seconds and every site came right back online with zero data loss.",
         ],
         callout:
-          "Golden rule of single-VPS Kubernetes: Never run npm ci or heavy builds directly on the production node. Keep builds inside CI (GitHub Actions) and run database migrations/seeds via lightweight pre-built scripts or direct SQL so a one-off admin task can never starve your ingress controller.",
+          "Golden rule for small servers: Never run npm ci, npm install, or heavy builds directly on a live VPS. Always build inside GitHub Actions, and update databases using tiny SQL commands or pre-built scripts.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Postmortem:",
+            text: "A short, honest write-up after an outage explaining what broke, how it was fixed, and how to prevent it next time.",
+          },
+          {
+            label: "npm ci:",
+            text: "A command that downloads and installs every JavaScript package a project needs — great in automated builds, but heavy on memory.",
+          },
+          {
+            label: "CrashLoopBackOff:",
+            text: "A Kubernetes status meaning a program keeps crashing and restarting over and over again.",
+          },
+          {
+            label: "VPS (Virtual Private Server):",
+            text: "A single rented cloud computer with a fixed amount of CPU, RAM, and disk space.",
+          },
+        ],
       },
     ],
   },
@@ -655,22 +789,21 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:
-      "How I resolved the OpenNext standalone build conflict to deploy one Next.js repo to both AWS Amplify Gen 3 and a self-managed k3s VPS — with a realistic breakdown of Amplify costs vs. flat-rate VPS hosting.",
+      "How I deployed the exact same Next.js project to both AWS Amplify Gen 3 and my own Kubernetes server — with a clear, honest comparison of monthly costs and trade-offs.",
     tags: ["Next.js", "AWS Amplify Gen 3", "Kubernetes (k3s)", "OpenNext", "Cloud Costs"],
     sections: [
       {
-        heading: "Context: Why Run Both AWS Amplify and Kubernetes (k3s)?",
+        heading: "Why Deploy One Site to Both Places?",
         paragraphs: [
-          "When I launched my engineering portfolio (muiruri.top), I already operated a self-managed Kubernetes (k3s) cluster on a single Linux VPS behind Cloudflare Edge and Traefik — complete with Argo CD GitOps auto-sync and Prometheus/Blackbox/Grafana observability.",
-          "I also wanted to deploy the exact same Next.js 15 repository to AWS Amplify Gen 3 to compare managed serverless hosting against self-managed Kubernetes on operational effort, portability, and real-world monthly cost.",
+          "My portfolio already ran on my own small Kubernetes (k3s) server behind Cloudflare, with automated deployments and monitoring dashboards.",
+          "I wanted to deploy the exact same codebase to AWS Amplify Gen 3 to compare managed cloud hosting (where AWS handles the servers) against self-managed hosting (where I pay a flat monthly fee and control everything).",
         ],
       },
       {
-        heading: "1. The Build Conflict & Clean Dual-Target Fix",
+        heading: "1. Solving the Build Conflict",
         paragraphs: [
-          "My portfolio originally hardcoded output: \"export\" in next.config.ts so next build generated plain static files in out/ for a lightweight Nginx container on k3s.",
-          "When I connected the repository to AWS Amplify Gen 3, the build failed during OpenNext bundling with ENOENT: no such file or directory, scandir '.../.next/standalone/.next'. AWS Amplify Gen 3 automatically packages Next.js apps with OpenNext, which expects a standalone server bundle rather than out/. Furthermore, legacy Gen 1/2 CLI flags (aws amplify update-app --platform WEB) are rejected against Gen 3 ARNs (arn:aws:amplifygen3:...).",
-          "Instead of fighting Amplify or maintaining two branches, three small changes made the exact same main branch deploy cleanly to both targets:",
+          "Originally, my Next.js config always created plain static HTML files for Nginx. When I connected the same repo to AWS Amplify Gen 3, the build failed because Amplify uses OpenNext, which expects a standalone server folder instead.",
+          "Rather than maintaining two separate branches, one small environment check in next.config.ts lets the same main branch deploy cleanly to both places:",
         ],
         code: {
           filename: "next.config.ts",
@@ -688,28 +821,28 @@ export default nextConfig;`,
         },
         bullets: [
           {
-            label: "Docker / k3s (Dockerfile):",
-            text: "Set ENV NEXT_OUTPUT=export before npm run build so Nginx keeps serving static out/ with zero changes to Argo CD or Traefik.",
+            label: "For Docker / k3s:",
+            text: "Set NEXT_OUTPUT=export in the Dockerfile when serving plain static files.",
           },
           {
-            label: "AWS Amplify Gen 3 (amplify.yml):",
-            text: "Set artifacts.baseDirectory to .next so OpenNext discovers .next/standalone/.next and completes bundling automatically.",
+            label: "For AWS Amplify Gen 3:",
+            text: "Point amplify.yml's baseDirectory to .next so OpenNext finds the standalone build automatically.",
           },
         ],
         callout:
-          "Result: A single git push origin main now deploys simultaneously to AWS Amplify Gen 3 and triggers GitHub Actions → GHCR → Argo CD on my k3s VPS.",
+          "One push to main now updates AWS Amplify and triggers my Kubernetes rollout at the same time.",
         images: [
           {
             src: "/images/articles/amplify-gen3-deployment-succeeded.png",
             alt: "AWS Amplify Gen 3 production deployment succeeded in 1 minute 3 seconds with Active status and Instant rollback",
             caption:
-              "AWS Amplify Gen 3 production deployment succeeded in 1m 3s directly from the shared main branch, with instant rollback enabled.",
+              "AWS Amplify Gen 3 deployed the shared main branch in 1m 3s with one-click rollback.",
           },
           {
             src: "/images/articles/amplify-gen3-live-site.jpg",
             alt: "Joseph Muiruri portfolio live on AWS Amplify Gen 3 domain portfolio2.ubya1a.amplify.app",
             caption:
-              "Live Next.js portfolio served via AWS Amplify Gen 3 (portfolio2.ubya1a.amplify.app) from the same main branch deployed to k3s.",
+              "The same portfolio running live on AWS Amplify Gen 3 alongside k3s.",
           },
         ],
       },
@@ -717,24 +850,20 @@ export default nextConfig;`,
         heading: "2. Practical Benefits of AWS Amplify",
         bullets: [
           {
-            label: "Zero Infrastructure Management:",
-            text: "No VPS patching, no Nginx tuning, no TLS certificate renewals, and no Kubernetes upgrades to maintain.",
+            label: "No server maintenance:",
+            text: "AWS handles updates, security certificates, and scaling automatically.",
           },
           {
-            label: "Global CDN & High Availability:",
-            text: "Assets are served via Amazon CloudFront edge locations worldwide with no single-VPS point of failure.",
+            label: "Fast worldwide delivery:",
+            text: "Files are served through Amazon's global edge network with no single server to fail.",
           },
           {
-            label: "Full-Stack Next.js Support (Static + SSR):",
-            text: "OpenNext + AWS Lambda supports prerendered static pages alongside SSR, API routes, and middleware without running a 24/7 Node server.",
+            label: "Built-in charts and billing alerts:",
+            text: "CloudWatch tracks visits and errors right out of the box, and AWS Budgets can email you if spending passes a set limit (like $5/month).",
           },
           {
-            label: "Built-In Monitoring, Logging & Cost Visibility:",
-            text: "Out-of-the-box CloudWatch metrics (requests, 4xx/5xx error rates, latency, bytes transferred), build and SSR compute logs in CloudWatch Logs, and native AWS Cost Explorer + AWS Budgets billing alerts — no need to deploy and maintain Prometheus, Grafana, or log pipelines just to see what is happening.",
-          },
-          {
-            label: "Git-Native CI/CD & Branch Previews:",
-            text: "Push to main auto-deploys, and feature branches or PRs can spin up isolated preview URLs before merging.",
+            label: "Easy preview links:",
+            text: "Every branch or change can get its own test link before going live.",
           },
         ],
         images: [
@@ -742,54 +871,66 @@ export default nextConfig;`,
             src: "/images/articles/amplify-gen3-monitoring.png",
             alt: "AWS Amplify Gen 3 built-in Monitoring dashboard displaying Requests, 4xx error rate, 5xx error rate, and Latency TTFB charts",
             caption:
-              "Out-of-the-box AWS Amplify Gen 3 Monitoring dashboard tracking Requests, 4xx/5xx error rates, and TTFB latency with zero extra setup.",
+              "Built-in Amplify monitoring tracking requests, error rates, and response speed with zero extra setup.",
           },
         ],
       },
       {
-        heading: "3. The Most Important Part: Real-World Costs",
-        paragraphs: [
-          "AWS Amplify Hosting is pay-as-you-go — extremely cheap for low-traffic sites, but structurally different from a flat-rate VPS:",
-        ],
+        heading: "3. Real-World Costs: Pay-As-You-Go vs. Flat Rate",
         bullets: [
           {
             label: "AWS Free Tier (first 12 months):",
-            text: "1,000 build minutes, 5 GB storage, 15 GB CDN bandwidth served, and 500,000 SSR requests/month — $0/month for a personal portfolio.",
+            text: "Includes 1,000 build minutes, 5 GB storage, 15 GB traffic, and 500,000 server requests per month — $0 for a personal portfolio.",
           },
           {
-            label: "Pay-As-You-Go Rates (after Free Tier):",
-            text: "Build minutes at $0.01/min, storage at $0.023/GB-month, CDN bandwidth at $0.15/GB served, and SSR compute at $0.30 per 1M requests + $0.20/GB-hour.",
+            label: "After the free tier:",
+            text: "Light traffic (~1–5 GB/month) typically costs about $0.50 to $2.00/month.",
           },
           {
-            label: "Typical Portfolio Monthly Bill:",
-            text: "For ~20 build minutes and 1–5 GB of traffic per month, expect roughly $0.50–$2.00/month.",
-          },
-          {
-            label: "Cost Trade-Off vs. k3s VPS + Cloudflare Free Tier:",
-            text: "Amplify's egress is metered ($0.15/GB), meaning a viral spike or aggressive bot scrape can raise your bill. A single Linux VPS behind Cloudflare's Free Tier stays 100% flat-rate across unlimited apps, backends, databases, and observability tools.",
+            label: "The big trade-off:",
+            text: "AWS charges per gigabyte sent ($0.15/GB), so a sudden traffic spike or heavy bot crawl can raise the bill. A flat-rate VPS behind Cloudflare's free tier stays the exact same price every month across multiple websites and databases.",
           },
         ],
-        callout:
-          "Built-in cost & health guardrails: AWS Amplify integrates directly with CloudWatch monitoring/logs and AWS Cost Explorer + AWS Budgets, so setting a $5/month budget email alert takes two minutes and keeps metered egress completely predictable.",
       },
       {
-        heading: "4. Key Lessons Learned",
+        heading: "4. Key Takeaways",
         bullets: [
           {
-            label: "Know your Amplify generation:",
-            text: "Amplify Gen 3 (amplifygen3) defaults Next.js apps to OpenNext (output: \"standalone\"). Make your build output environment-aware instead of trying Gen 1/2 platform overrides.",
+            label: "Keep your code portable:",
+            text: "One small setting (NEXT_OUTPUT) avoids being locked into a single hosting provider.",
           },
           {
-            label: "Design for portability from day one:",
-            text: "A single NEXT_OUTPUT environment variable keeps the same codebase deployable to both serverless AWS and containerized Kubernetes with zero vendor lock-in.",
+            label: "Set budget alerts early:",
+            text: "On pay-as-you-go hosting, always add a $5/month email alert so there are no surprises.",
           },
           {
-            label: "Watch metered egress on serverless hosting:",
-            text: "Serverless looks nearly free at low scale, but pair it with AWS Budgets alerts — or front a flat-rate VPS with Cloudflare when predictable monthly cost is a priority.",
+            label: "Automate every release:",
+            text: "Whether using AWS Amplify or Argo CD on Kubernetes, automatic deploys make updates boring and safe.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "AWS Amplify Gen 3:",
+            text: "Amazon's managed hosting service that builds, deploys, and runs modern web apps automatically from Git.",
           },
           {
-            label: "Automate every rollout:",
-            text: "Whether using AWS Amplify's managed CD or GitHub Actions + Argo CD on k3s, eliminating manual SSH deploys makes shipping and rollbacks boring and reliable.",
+            label: "OpenNext:",
+            text: "A packaging tool that lets Next.js apps run smoothly on serverless cloud platforms like AWS.",
+          },
+          {
+            label: "Egress:",
+            text: "Data leaving your host to reach visitors' browsers — often charged per gigabyte on pay-as-you-go cloud platforms.",
+          },
+          {
+            label: "CDN (Content Delivery Network):",
+            text: "A global network of servers that keeps copies of your site closer to visitors so pages load faster.",
+          },
+          {
+            label: "Vendor lock-in:",
+            text: "Getting stuck on one hosting company because moving your app somewhere else would require a big rewrite.",
           },
         ],
       },
