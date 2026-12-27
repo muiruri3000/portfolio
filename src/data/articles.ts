@@ -7,6 +7,123 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "k3s-expired-ghcr-secret-503-postmortem",
+    title:
+      "Why One Expired Token Took Down Production (503): Lessons From k3s, GHCR & Argo CD",
+    platform: "Engineering Note",
+    url: "/articles/k3s-expired-ghcr-secret-503-postmortem/",
+    publishedDate: "Dec 2026",
+    readTime: "3 min read",
+    summary:
+      "Incident report on diagnosing a live Grafana Blackbox HTTP 503 alert on ruirutitans.com caused by an expired imagePullSecret attached to public GHCR packages paired with strategy: Recreate — and the zero-downtime RollingUpdate fix that permanently eliminated the outage class.",
+    tags: [
+      "Kubernetes (k3s)",
+      "Argo CD",
+      "GHCR",
+      "Grafana",
+      "Incident Response",
+      "DevOps",
+    ],
+    sections: [
+      {
+        heading: "The Alert: HTTP 503 From Grafana Blackbox Exporter",
+        paragraphs: [
+          "During a routine rollout on my single-node k3s cluster, Grafana's Blackbox Exporter fired an uptime alert: Status DOWN | HTTP Status Code: 503 | HTTP Version: 2 | SSL: YES.",
+          "A quick probe across every hosted domain showed the homepage at https://ruirutitans.com/ still returned HTTP 200, while backend-backed paths (/admin/login/ and /api/health/) returned 503 Service Unavailable directly from Traefik.",
+        ],
+      },
+      {
+        heading: "The Root Cause: Two Small Defaults Compounding Into an Outage",
+        paragraphs: [
+          "Inspecting pods and cluster events inside the ruirutitans namespace immediately revealed why Traefik had no available backend server:",
+        ],
+        images: [
+          {
+            src: "/images/articles/k3s-ghcr-503-incident-architecture.png",
+            alt: "Incident flow diagram comparing the expired ghcr-secret plus Recreate HTTP 503 outage against the permanent anonymous public GHCR pull and zero-downtime RollingUpdate fix.",
+            caption:
+              "Before vs. after: removing an unnecessary expired imagePullSecret and switching the backend Deployment from Recreate to RollingUpdate (maxUnavailable: 0, maxSurge: 1) eliminates both 403 pull failures and zero-pod downtime.",
+          },
+        ],
+        bullets: [
+          {
+            label: "1. An expired imagePullSecret on public GHCR packages:",
+            text: "k8s/backend.yaml, k8s/frontend.yaml, and k8s/backup-cronjob.yaml still declared imagePullSecrets: [ghcr-secret]. Even though both ghcr.io/muiruri3000/ruirutitans-* packages were public, Kubernetes sent the expired PAT, causing GHCR's OAuth endpoint to reject the pull with 403 Forbidden (ImagePullBackOff).",
+          },
+          {
+            label: "2. strategy: Recreate on the backend Deployment:",
+            text: "The frontend stayed online because its default RollingUpdate kept the previous 1/1 Running pod alive while the new pod failed to pull. By contrast, ruirutitans-backend used strategy: type: Recreate — killing the healthy old pod before pulling the new image and leaving 0 ready backends behind Traefik.",
+          },
+        ],
+        callout:
+          "Key lesson: If a container image on GHCR is public, attaching an imagePullSecret does not make pulls safer — it turns a harmless expired personal access token into a production outage.",
+      },
+      {
+        heading: "The Investigation & Verification Before Touching Production",
+        paragraphs: [
+          "Before removing any secret or changing rollout strategy, I ran two quick non-destructive checks:",
+        ],
+        bullets: [
+          {
+            label: "Confirmed anonymous GHCR pull succeeded:",
+            text: "Fetched an anonymous pull token from ghcr.io/token and ran a HEAD request against the commit-SHA manifest for both ruirutitans-backend and ruirutitans-frontend — both returned HTTP 200.",
+          },
+          {
+            label: "Confirmed production DB was MySQL (not SQLite):",
+            text: "Verified DB_ENGINE=mysql in ruirutitans-config. Because local-path PVCs on a single-node k3s cluster can mount simultaneously on the same node, running a temporary surge replica during RollingUpdate carries zero SQLite file-lock risk.",
+          },
+        ],
+      },
+      {
+        heading: "The Permanent Fix",
+        paragraphs: [
+          "I updated the Kubernetes manifests and GitHub Actions pre-flight checks in one atomic commit:",
+        ],
+        bullets: [
+          {
+            label: "Removed imagePullSecrets: [ghcr-secret]:",
+            text: "Dropped the expired secret reference from backend.yaml, frontend.yaml, backup-cronjob.yaml, and the deploy.yml pre-flight gate so public image pulls never depend on rotating PATs.",
+          },
+          {
+            label: "Switched ruirutitans-backend to zero-downtime RollingUpdate:",
+            text: "Replaced type: Recreate with type: RollingUpdate (maxUnavailable: 0, maxSurge: 1) so the existing pod keeps serving live traffic until the new replica passes startupProbe and readinessProbe.",
+          },
+          {
+            label: "Cleaned up & verified the nightly backup CronJob:",
+            text: "Deleted the stuck ImagePullBackOff job pod and ran a live verification job from ruirutitans-backup-nightly to confirm it completed cleanly.",
+          },
+        ],
+        code: {
+          filename: "k8s/backend.yaml",
+          content: `spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1`,
+        },
+      },
+      {
+        heading: "Outcome & Guardrails Added",
+        bullets: [
+          {
+            label: "Instant recovery across every probe:",
+            text: "All 7/7 Prometheus Blackbox Exporter targets (external HTTPS + internal cluster service probes) flipped back to HTTP 200, and both portfolio and ruirutitans returned to Synced / Healthy in Argo CD.",
+          },
+          {
+            label: "Backup pipeline verified:",
+            text: "Triggered a manual test job from ruirutitans-backup-nightly (ruirutitans-backup-verify) and confirmed 0/1 Completed.",
+          },
+          {
+            label: "Permanent ops guardrail:",
+            text: "Documented the rule across deployment guardrails: never attach imagePullSecrets to public ghcr.io Deployments, always validate edited YAML before push, and reserve Recreate strictly for single-writer SQLite workloads.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "beyond-meta-tags-technical-seo-agentic-discovery",
     title:
       "Beyond Meta Tags: Why I Rebuilt Technical SEO, Speed, and Agentic Discovery Across Six Production Web Apps",

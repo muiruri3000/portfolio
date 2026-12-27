@@ -27,6 +27,11 @@ export const IMAGE_MANIFEST: Record<string, ImageMeta> = {
     "height": 491,
     "webp": "/images/articles/amplify-gen3-monitoring.webp"
   },
+  "/images/articles/k3s-ghcr-503-incident-architecture.png": {
+    "width": 2147,
+    "height": 982,
+    "webp": "/images/articles/k3s-ghcr-503-incident-architecture.webp"
+  },
   "/images/badges/aws-ccp.png": {
     "width": 240,
     "height": 240,
