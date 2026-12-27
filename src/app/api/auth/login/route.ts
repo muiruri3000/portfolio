@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const email = parsed.data.email.toLowerCase();
   const user = await prisma.adminUser.findUnique({ where: { email } });
 
-  if (!user || !user.active || !verifyPassword(parsed.data.password, user.passwordHash)) {
+  if (!user || !user.active || !user.passwordHash || !verifyPassword(parsed.data.password, user.passwordHash)) {
     await recordAuditLog({
       actorEmail: email,
       action: "LOGIN_FAILED",
