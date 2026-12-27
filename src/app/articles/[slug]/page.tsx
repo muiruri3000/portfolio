@@ -71,6 +71,49 @@ export async function generateMetadata({
   };
 }
 
+import type { ExternalArticle } from "@/types/portfolio";
+
+function getRelatedArticles(
+  current: ExternalArticle,
+  allArticles: ExternalArticle[],
+  limit = 4
+): ExternalArticle[] {
+  const currentTags = new Set(
+    (current.tags ?? []).map((t) => t.toLowerCase())
+  );
+  const currentTokens = new Set(
+    `${current.title} ${(current.tags ?? []).join(" ")}`
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((tok) => tok.length >= 3 && !["the", "and", "for", "with", "from", "how", "why", "one", "your", "not", "new"].includes(tok))
+  );
+
+  return allArticles
+    .filter((item) => item.id !== current.id && item.url.startsWith("/"))
+    .map((item) => {
+      let score = 0;
+      for (const tag of item.tags ?? []) {
+        if (currentTags.has(tag.toLowerCase())) {
+          score += 3;
+        }
+      }
+      const itemTokens = `${item.title} ${(item.tags ?? []).join(" ")}`
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((tok) => tok.length >= 3);
+      for (const tok of new Set(itemTokens)) {
+        if (currentTokens.has(tok)) {
+          score += 1;
+        }
+      }
+      const publishedMs = parsePublishedDate(item.publishedDate, "2026-01-01").getTime();
+      return { item, score, publishedMs };
+    })
+    .sort((a, b) => b.score - a.score || b.publishedMs - a.publishedMs)
+    .slice(0, limit)
+    .map(({ item }) => item);
+}
+
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
   const [allArticles, profile, nonce] = await Promise.all([
@@ -85,9 +128,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   const articleJsonLd = buildTechArticleJsonLd(article, profile.fullName);
-  const relatedArticles = allArticles
-    .filter((item) => item.id !== article.id && item.url.startsWith("/"))
-    .slice(0, 2);
+  const relatedArticles = getRelatedArticles(article, allArticles, 4);
 
   return (
     <div className="bg-background py-14">
@@ -223,6 +264,49 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           ))}
         </div>
 
+        {relatedArticles.length > 0 && (
+          <section
+            aria-labelledby="related-articles-heading"
+            className="space-y-4 rounded-[14px] bg-white p-6 shadow-devfolio"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="related-articles-heading"
+                className="font-display text-base font-bold text-heading"
+              >
+                Related Engineering Articles
+              </h2>
+              <Link
+                href="/articles/"
+                className="text-xs font-medium text-[#0062d1] hover:underline"
+              >
+                View all
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {relatedArticles.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={withTrailingSlash(rel.url)}
+                  className="group rounded-lg border border-border p-3.5 transition-colors hover:border-[#0062d1]"
+                >
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    {rel.platform} · {rel.publishedDate}
+                  </p>
+                  <p className="mt-1 font-display text-sm font-bold text-heading group-hover:text-[#0062d1]">
+                    {rel.title}
+                  </p>
+                  {rel.tags && rel.tags.length > 0 && (
+                    <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                      {rel.tags.slice(0, 3).join(" · ")}
+                    </p>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section
           aria-labelledby="related-work-heading"
           className="space-y-4 rounded-[14px] bg-white p-6 shadow-devfolio"
@@ -231,7 +315,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             id="related-work-heading"
             className="font-display text-base font-bold text-heading"
           >
-            Related Production Case Studies &amp; Engineering Notes
+            Related Production Case Studies
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <Link
@@ -256,20 +340,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 AWS Multi-AZ VPC, IaC &amp; CloudWatch/Prometheus Observability
               </p>
             </Link>
-            {relatedArticles.map((rel) => (
-              <Link
-                key={rel.id}
-                href={withTrailingSlash(rel.url)}
-                className="group rounded-lg border border-border p-3.5 transition-colors hover:border-[#0062d1]"
-              >
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {rel.platform} · {rel.publishedDate}
-                </p>
-                <p className="mt-1 font-display text-sm font-bold text-heading group-hover:text-[#0062d1]">
-                  {rel.title}
-                </p>
-              </Link>
-            ))}
           </div>
         </section>
 
