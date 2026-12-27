@@ -7,6 +7,120 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "google-oauth-nextjs-k3s-production-lessons",
+    title:
+      "Adding Free Google Sign-In to Next.js & Kubernetes (k3s): Real Production Bugs and Fixes",
+    platform: "Engineering Note",
+    url: "/articles/google-oauth-nextjs-k3s-production-lessons/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "A practical walkthrough of adding zero-cost Google OAuth 2.0 sign-in to a self-hosted Next.js 15, Prisma, and PostgreSQL admin panel on k3s — covering PKCE security, the 0.0.0.0:3000 container redirect trap, lightweight live database updates, GitOps queue conflicts, and the Cloudflare Email Obfuscation setting that breaks strict CSP.",
+    tags: [
+      "OAuth 2.0",
+      "Next.js",
+      "Kubernetes (k3s)",
+      "Web Security",
+      "Cloudflare",
+      "PostgreSQL",
+    ],
+    sections: [
+      {
+        heading: "Why Build Google Sign-In Directly (and for $0)?",
+        paragraphs: [
+          "Managing a separate admin password on every web app adds friction and increases the risk of weak or reused passwords. With standard OAuth 2.0 and OpenID Connect, you let Google verify who the person is — without your website ever seeing their Google password.",
+          "Better yet, Google, Microsoft, and GitHub sign-in cost $0 for basic name-and-email scopes. Instead of adding a paid auth service or heavy third-party packages, I implemented Google Sign-In directly on my portfolio admin panel (muiruri.top) using standard fetch() calls, Node's built-in crypto module, and my existing HTTP-only session cookie.",
+        ],
+      },
+      {
+        heading: "The Core Security Rules That Keep an Admin Panel Safe",
+        paragraphs: [
+          "Before writing a single login button, a private admin panel needs strict rules so anyone with a random Google account cannot walk in:",
+        ],
+        bullets: [
+          {
+            label: "Authorization Code + PKCE (S256):",
+            text: "Every login creates a random state value and a one-time PKCE verifier saved in short-lived HttpOnly, Secure, SameSite=Lax cookies (10-minute expiry). On callback, the server compares state in constant time to stop forged login requests.",
+          },
+          {
+            label: "Require email_verified === true:",
+            text: "Never trust an email address unless Google explicitly confirms it is verified.",
+          },
+          {
+            label: "Match returning users by Google's permanent sub ID:",
+            text: "Emails can change over time, while Google's sub claim does not. Storing (provider, providerUserId) in a dedicated OAuthAccount table keeps account linking reliable.",
+          },
+          {
+            label: "Strict admin allowlist (no auto-signup):",
+            text: "On a private CMS, never auto-create new AdminUser rows from OAuth. First-time linking is only allowed when the verified email already matches an active ADMIN record in PostgreSQL, and every success or failure is written to AuditLog.",
+          },
+        ],
+      },
+      {
+        heading: "Four Real Production Bugs Hit During Rollout",
+        paragraphs: [
+          "Everything passed locally on localhost:3000. Once deployed to my single-VPS k3s cluster behind Cloudflare and Traefik, four real-world issues showed up immediately:",
+        ],
+        bullets: [
+          {
+            label: "1. Redirecting users to https://0.0.0.0:3000/admin/:",
+            text: "Inside Docker, Next.js listens on HOSTNAME=0.0.0.0 and PORT=3000. Using new URL('/admin/', request.url) sent browsers to the container's internal address (ERR_CONNECTION_REFUSED). Fix: add a getPublicOrigin(requestUrl) helper that returns http://localhost:3000 in local dev and the real public domain (https://muiruri.top) in production.",
+          },
+          {
+            label: "2. Keeping server crypto out of client components:",
+            text: "Importing an OAuth error message map from a server helper that imports Node's crypto module pulls server code into browser bundles. Keep plain UI message maps inside client-safe files.",
+          },
+          {
+            label: "3. Updating PostgreSQL safely on a small k3s VPS:",
+            text: "Running npm install or prisma db push directly on a memory-limited production VPS risks crashing Traefik. Instead, run a tiny idempotent SQL command (ALTER TABLE ... and CREATE TABLE IF NOT EXISTS 'OAuthAccount' ...) directly through kubectl exec -i <postgres-pod> -- psql.",
+          },
+          {
+            label: "4. GitOps tag-bump collisions & Google Fonts CI flakes:",
+            text: "Two back-to-back pushes collided while updating k8s/deployment.yaml — fixed permanently by adding concurrency: { group: portfolio-deploy-${{ github.ref }}, cancel-in-progress: false }. Separately, Google Fonts rate-limited GitHub Actions runners (TypeError: Cannot read properties of null (reading '1')); downloading deduplicated variable .woff2 files into src/app/fonts/ and switching to next/font/local eliminated that flake forever.",
+          },
+        ],
+      },
+      {
+        heading: "NB: Cloudflare Email Obfuscation Breaks Strict CSP & Trusted Types",
+        paragraphs: [
+          "After signing in successfully, a subtle pair of errors appeared in the browser console on the logged-in /admin/ dashboard — even though /admin/login/ was completely clean:",
+        ],
+        bullets: [
+          {
+            label: "CSP violation:",
+            text: "Loading 'https://muiruri.top/cdn-cgi/scripts/.../cloudflare-static/email-decode.min.js' violated script-src 'self' 'nonce-...' 'strict-dynamic'.",
+          },
+          {
+            label: "Trusted Types error:",
+            text: "Uncaught TypeError: Blocked unsafe HTML inside React 19's innerHTML path.",
+          },
+        ],
+        callout:
+          "NB — Check this Cloudflare setting whenever plain emails appear on a page with strict CSP: Cloudflare's Email Address Obfuscation rewrites plain email addresses in transit and injects its own un-nonced email-decode.min.js script. That both violates your CSP and creates a React hydration mismatch that trips Trusted Types. Fix: in Cloudflare Dashboard -> your domain -> Scrape Shield (or Security -> Settings), turn Email Address Obfuscation Off, then hard-refresh.",
+      },
+      {
+        heading: "Final Takeaway & Checklist",
+        paragraphs: [
+          "You do not need a paid SaaS provider to ship rock-solid Google Sign-In. Keep the implementation small, reuse your existing HTTP-only session cookie, enforce a strict server-side allowlist, never redirect with raw request.url inside containers, and double-check proxy features like Cloudflare Email Obfuscation when running strict CSP.",
+        ],
+        bullets: [
+          {
+            label: "Register callback URLs:",
+            text: "Add both https://<domain>/api/auth/oauth/google/callback and http://localhost:3000/api/auth/oauth/google/callback in Google Cloud Console.",
+          },
+          {
+            label: "Store secrets in Kubernetes, never Git:",
+            text: "Patch GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET into your existing secret and trigger kubectl rollout restart.",
+          },
+          {
+            label: "Test in a clean browser:",
+            text: "Verify that an approved admin logs in cleanly, an unapproved Google account is rejected, and zero CSP or Trusted Types errors appear in DevTools.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "k3s-expired-ghcr-secret-503-postmortem",
     title:
       "Why One Expired Token Took Down Production (503): Lessons From k3s, GHCR & Argo CD",
