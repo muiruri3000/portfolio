@@ -7,6 +7,121 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "beyond-meta-tags-technical-seo-agentic-discovery",
+    title:
+      "Beyond Meta Tags: Why I Rebuilt Technical SEO, Speed, and Agentic Discovery Across Six Production Web Apps",
+    platform: "Engineering Note",
+    url: "/articles/beyond-meta-tags-technical-seo-agentic-discovery/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "A breakdown of the exact technical SEO, Core Web Vitals, caching, Schema.org @graph, Cloudflare edge hygiene, and 4/4 Agentic Browsing optimizations applied across six production platforms — why each fix mattered and the measurable benefits.",
+    tags: [
+      "Technical SEO",
+      "Core Web Vitals",
+      "Schema.org",
+      "Agentic AI",
+      "Web Security",
+      "Caching",
+    ],
+    sections: [
+      {
+        heading: "Why Modern SEO Is an Engineering Problem",
+        paragraphs: [
+          "Most websites treat SEO as a last-minute checklist — add a title, paste a meta description, submit a sitemap, and hope search engines rank the page. Auditing six live production platforms across Next.js 15/16, Vite + React SPAs, Nginx/Kubernetes (k3s), Apache/cPanel, and Django revealed that the biggest ranking killers were silent engineering mistakes.",
+          "Canonical tags leaked from root layouts, single-page apps returned <!DOCTYPE html> on /robots.txt and /llms.txt, edge proxies mutated SSR HTML before React hydration, and unresized 2400px JPEGs delayed mobile LCP past 6 seconds.",
+        ],
+      },
+      {
+        heading: "1. Crawl Hygiene & Canonical Architecture",
+        bullets: [
+          {
+            label: "Trailing-slash alignment & root canonical fix:",
+            text: "Aligned every canonical tag, openGraph.url, sitemap <loc>, and internal link to trailing slashes, and moved alternates.canonical off RootLayout onto the homepage so subpages never inherit the root canonical and get de-indexed.",
+          },
+          {
+            label: "Clean title templates & host canonicalization:",
+            text: "Returned bare page titles on child routes to avoid duplicate 'Page | Brand | Brand' titles and enforced permanent 308/301 redirects from www to apex.",
+          },
+          {
+            label: "Real sitemap dates & robots.txt hygiene:",
+            text: "Disallowed /admin/, /api/, /dashboard/, and /healthz/ with X-Robots-Tag: noindex, nofollow headers, and emitted real lastModified dates in sitemap.xml so crawlers trust update signals.",
+          },
+        ],
+        callout:
+          "Benefit: 100% first-hop indexability, zero wasted crawl budget, zero split ranking signals across duplicate URLs, and protected private routes.",
+      },
+      {
+        heading: "2. Core Web Vitals & 1-Year Immutable Caching",
+        bullets: [
+          {
+            label: "Pre-compressed & disk-cached responsive WebP:",
+            text: "Generated WebP siblings and 64w/96w/128w thumbnails (-81.6% to -99.4% bytes) with explicit width/height attributes (0.000 CLS), plus an atomic disk-cached Pillow WebP resizer (?w=480&fmt=webp) for Django CMS uploads.",
+          },
+          {
+            label: "Faster LCP & zero render-blocking CSS:",
+            text: "Replaced duplicate blurred hero background-image layers with zero-byte CSS gradients, enabled experimental.inlineCss in Next.js 15/16, deferred non-critical fonts, and preloaded live hero slides in parallel with initial API fetches.",
+          },
+          {
+            label: "Long-lived caching & lean bundles:",
+            text: "Set Cache-Control: public, max-age=31536000, immutable on hashed bundles, SHA-256 media, and WhiteNoise (WHITENOISE_MAX_AGE=31536000). Split utilities out of large views and lazy-loaded modals to cut entry JS by 40%–89% and DOM size by 32.6%.",
+          },
+        ],
+        callout:
+          "Benefit: Single CMS photos dropped from 185.5 KiB to 6.8 KiB (-96.3%), header crests dropped from 270.6 KiB to 1.68 KiB (-99.4%), and 1-year caching eliminated 1,604 KiB of repeat-visit downloads without risking container OOMKills.",
+      },
+      {
+        heading: "3. Structured Data (Schema.org @graph) & Topic Hubs",
+        bullets: [
+          {
+            label: "Entity-linked @id JSON-LD graphs:",
+            text: "Connected Person/Organization + WebSite nodes with route-specific SoftwareApplication, SportsTeam, ProfessionalService, TechArticle, FAQPage (synced directly to visible UI data), and BreadcrumbList schemas.",
+          },
+          {
+            label: "XSS & edge-safe serialization:",
+            text: "Escaped <, mailto:, and @ as \\u003c, \\u003a, and \\u0040 inside JSON-LD — valid in every RFC 8259 parser while preventing script breakouts and Cloudflare HTML rewriting.",
+          },
+          {
+            label: "Topic hubs & social CTR cards:",
+            text: "Built indexable /articles/ hubs with bidirectional internal links to case studies, plus full OpenGraph and Twitter summary_large_image metadata.",
+          },
+        ],
+        callout:
+          "Benefit: Richer search snippets, stronger entity authority for both Google Search and AI answer engines, and higher click-through rates when links are shared.",
+      },
+      {
+        heading: "4. Eliminating Edge Proxy & SPA Fallback Traps",
+        bullets: [
+          {
+            label: "Cloudflare email-decode.min.js prevention:",
+            text: "Removed raw @ placeholders from HTML inputs and segmented visible emails via ProtectedEmail so Cloudflare never mutates SSR DOM or injects an un-nonced 550 ms blocking script before React hydration.",
+          },
+          {
+            label: "Explicit 404 guards & CI dotfile fixes:",
+            text: "Blocked SPA index.html rewrites on /robots.txt, /sitemap.xml, /llms.txt, and /.well-known/*, and updated CI/SFTP pipelines (cp -R dist/. + include-hidden-files: true) so .htaccess and .well-known/ are never skipped.",
+          },
+        ],
+        callout:
+          "Benefit: Eliminates 55-error Lighthouse robots.txt failures, stops HTML fallback responses on machine manifests, and preserves clean zero-error React hydration.",
+      },
+      {
+        heading: "5. Extending SEO to AI Search & 4/4 Agentic Browsing",
+        bullets: [
+          {
+            label: "/llms.txt & ARD v0.9 manifests:",
+            text: "Published concise Markdown summaries at /llms.txt and identical ARD v0.9 JSON catalogs at /.well-known/ard.json and /.well-known/ai-catalog.json, advertised via robots.txt Agentmap:, <link rel=\"ard\">, and HTTP Link headers.",
+          },
+          {
+            label: "Agentic accessibility tree hygiene:",
+            text: "Fixed <dl> structures (<dt>/<dd> only), sequential H1 -> H2 -> H3 headings, semantic buttons instead of <h3 role=\"button\">, labeled file inputs, 28x28px touch targets using GPU scaleX pills, and 0 axe-core contrast violations in both Light and Dark themes.",
+          },
+        ],
+        callout:
+          "Bottom line: Modern SEO is the intersection of fast Core Web Vitals, unambiguous crawl and schema architecture, hardened zero-trust delivery, dual-theme accessibility, and 4/4 AI-agent discoverability.",
+      },
+    ],
+  },
+  {
     id: "agentic-ai-web-readiness-standard",
     title:
       "Your Next High-Value Customer Might Not Use a Mouse: Why Agentic AI Readiness Is the New Website Testing Standard",
