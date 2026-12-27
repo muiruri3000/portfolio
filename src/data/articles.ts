@@ -7,6 +7,190 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "adding-safe-ai-and-mcp-to-existing-business-apps",
+    title:
+      "How to Add AI & MCP to an Existing Business App Without Letting It Hallucinate Your Money",
+    platform: "Engineering Note",
+    url: "/articles/adding-safe-ai-and-mcp-to-existing-business-apps/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "A practical guide to bolting a safe AI assistant and Model Context Protocol (MCP) server onto a live business database — based on RentFlow (telmacsolutions.co.ke) — so staff get instant answers without ever risking wrong financial figures or leaked data.",
+    tags: [
+      "MCP",
+      "Agentic AI",
+      "Django",
+      "PostgreSQL",
+      "Web Security",
+      "Multi-Tenant SaaS",
+    ],
+    sections: [
+      {
+        heading: "The Mistake Most Teams Make With Business AI",
+        paragraphs: [
+          "Adding a chat box to a business app looks easy: connect a language model (LLM) straight to your database and let staff ask questions. In real operations — like property management or retail accounting — that shortcut breaks fast.",
+          "An unguarded AI can invent a rent balance that looks convincing, forget to filter by the right company, or run a slow query that hurts live users. On RentFlow (telmacsolutions.co.ke), I needed an assistant that staff could actually trust with real financial records.",
+        ],
+        images: [
+          {
+            src: "/images/articles/governed-mcp-ai-existing-app-architecture.png",
+            alt: "Architecture diagram showing business staff and Claude Desktop calling an in-process Django MCP tool layer that re-verifies roles and tenant scope, checks financial numbers deterministically, queries scoped PostgreSQL data, and records an AIExecutionLog.",
+            caption:
+              "How RentFlow keeps AI safe: (1) staff or Claude Desktop send a question; (2) the MCP gateway re-checks the user's live role and company before every tool call; (3) the AI can only call approved tools (no raw SQL) and every number is double-checked by code; (4) queries only touch that company's PostgreSQL rows; and (5) every call is saved in an audit log.",
+          },
+        ],
+      },
+      {
+        heading: "Four Safety Rules for Adding AI to an Existing App",
+        bullets: [
+          {
+            label: "1. Never give an AI raw SQL access:",
+            text: "Instead of letting the model write its own database queries, expose a small set of named tools through an MCP server — for example, get_arrears_summary or list_recent_payments. Your own code decides exactly what data is allowed to leave the database.",
+          },
+          {
+            label: "2. Re-check permissions on every single call:",
+            text: "Never trust a user role or company ID sent by the browser or guessed by the AI. Before a tool runs, look up the user's active role and tenant directly in the live database.",
+          },
+          {
+            label: "3. Check every money figure with real code:",
+            text: "Language models are great at plain English and terrible at guaranteed arithmetic. Always compute totals, arrears, and balances in Python/SQL first, then verify the AI's final reply against that live snapshot before showing it to the user.",
+          },
+          {
+            label: "4. Log every AI request (without sensitive data):",
+            text: "Save who asked what, which tool ran, how long it took, and whether a number check passed in an immutable AIExecutionLog table so you can audit mistakes and track costs.",
+          },
+        ],
+      },
+      {
+        heading: "One Tool Layer, Two Ways to Use It",
+        paragraphs: [
+          "On RentFlow, building the MCP server right inside the existing Django app meant zero duplicate business logic. The exact same governed tools power both the built-in React web assistant for staff and a lightweight stdio bridge for Claude Desktop.",
+        ],
+        callout:
+          "Practical takeaway: You don't need to rebuild your business app from scratch to add AI. Put a thin, permission-checked MCP tool layer in front of the code you already trust.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "MCP (Model Context Protocol):",
+            text: "A standard way to connect AI assistants to specific, approved tools inside your app instead of giving them open access to your database.",
+          },
+          {
+            label: "Hallucination:",
+            text: "When an AI confidently invents a wrong fact or number that sounds realistic.",
+          },
+          {
+            label: "Deterministic check:",
+            text: "Using regular code and math (which always give the exact same right answer) to verify an AI's numbers before displaying them.",
+          },
+          {
+            label: "stdio bridge:",
+            text: "A small connector that lets desktop AI apps like Claude Desktop talk securely to your app's MCP tools.",
+          },
+          {
+            label: "AIExecutionLog:",
+            text: "A read-only history table recording every AI tool call, timing, and outcome for safety and cost tracking.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "building-secure-multi-tenant-business-apps",
+    title:
+      "One Database, Zero Data Leaks: How to Build Secure Multi-Tenant Business Apps",
+    platform: "Engineering Note",
+    url: "/articles/building-secure-multi-tenant-business-apps/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "Lessons from running real multi-business platforms (RentFlow and CleaHub) on shared infrastructure — covering server-side tenant isolation, safe payment webhooks, role checks, and immutable accounting records.",
+    tags: [
+      "Multi-Tenant SaaS",
+      "Django",
+      "PostgreSQL",
+      "Web Security",
+      "Payments",
+      "Architecture",
+    ],
+    sections: [
+      {
+        heading: "Why Multi-Tenant Security Matters in Real Life",
+        paragraphs: [
+          "A multi-tenant business app lets multiple companies share the same running software and database — like different apartments inside one secure building. Sharing keeps hosting costs low, but one tiny mistake in a query can accidentally show Company A's customers or bank payments to Company B.",
+          "Across both RentFlow (property management on telmacsolutions.co.ke) and CleaHub (repairs, retail POS, and boda boda dispatch on cleahub.co.ke), the entire architecture is built around one rule: never trust anything coming from the browser to decide which business's data to show.",
+        ],
+        images: [
+          {
+            src: "/images/articles/secure-multi-tenant-saas-architecture.png",
+            alt: "Architecture diagram showing Business A and Business B entering a shared Django server through JWT/OAuth role checks and idempotent M-Pesa/bank webhooks, strictly scoped to isolated tenant rows in PostgreSQL.",
+            caption:
+              "How tenant isolation works: (1) requests from different businesses enter the same app; (2) login and role checks resolve the user's real business ID on the server; (3) payment webhooks verify uniqueness so duplicates are ignored; and (4–5) every database query and SMS receipt is strictly scoped to that single business.",
+          },
+        ],
+      },
+      {
+        heading: "Five Habits That Prevent Data Leaks and Duplicate Payments",
+        bullets: [
+          {
+            label: "1. Resolve the business ID on the server every time:",
+            text: "Never accept tenant_id from a form, URL parameter, or AI prompt. Always read the logged-in user's membership straight from the server database and filter every Django ORM query by that tenant automatically.",
+          },
+          {
+            label: "2. Treat every payment alert as a possible duplicate:",
+            text: "Mobile money and bank webhooks (like M-Pesa C2B and KCB Till) can arrive twice when networks retry. Save a unique provider transaction reference so the second copy is safely ignored instead of crediting a customer twice.",
+          },
+          {
+            label: "3. Use double-entry records for money:",
+            text: "Never overwrite a customer's balance in place without history. Immutable debit/credit entries let you prove exactly where every shilling came from and fix mistakes cleanly with adjustment entries.",
+          },
+          {
+            label: "4. Enforce clear role boundaries:",
+            text: "A shop attendant, property caretaker, tenant, and business owner should never share the same permissions. Check roles on every API endpoint, not just by hiding buttons in the UI.",
+          },
+          {
+            label: "5. Prove isolation with automated tests:",
+            text: "Write tests that deliberately try to read, edit, or delete Business A's data while logged in as Business B — and fail the build if even one request succeeds.",
+          },
+        ],
+      },
+      {
+        heading: "The Real-World Payoff",
+        paragraphs: [
+          "On RentFlow, pairing strict multi-tenant scoping with automated M-Pesa/bank reconciliation, cron-scheduled SMS reminders, and verifiable PDF receipts lifted on-time rent collection by over 35% and cut manual admin work by more than 70% — all while keeping every landlord's books strictly separated.",
+        ],
+        callout:
+          "Bottom line: Good multi-tenant engineering feels invisible to customers. Each business gets a fast, reliable private workspace, and your team gets the simplicity of running one clean platform.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Multi-tenant app:",
+            text: "A single web platform that serves many separate businesses at once while keeping each business's data completely private.",
+          },
+          {
+            label: "Tenant isolation:",
+            text: "Server-side rules guaranteeing one business can never read, edit, or accidentally affect another business's records.",
+          },
+          {
+            label: "Idempotent webhook:",
+            text: "A payment notification handler that produces the exact same safe result even if the bank or M-Pesa sends the same alert twice.",
+          },
+          {
+            label: "Double-entry accounting:",
+            text: "A bookkeeping method where every payment records both where money came from and where it went, leaving a permanent audit trail.",
+          },
+          {
+            label: "ORM (Object-Relational Mapper):",
+            text: "A tool inside frameworks like Django that lets your code talk to the database safely without writing fragile raw SQL by hand.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "how-websites-rank-high-on-google",
     title:
       "What Actually Helps Websites and Posts Rank High on Google (Beyond Basic SEO)",
