@@ -1,0 +1,49 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Joseph Muiruri — Portfolio",
+    "identifier": "muiruri.top",
+    "documentationUrl": "https://muiruri.top/llms.txt",
+    "logoUrl": "https://muiruri.top/images/badges/aws-saa-96w.webp"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:muiruri.top:portfolio:llms-index",
+      "displayName": "Joseph Muiruri Engineering Portfolio & Case Studies Index",
+      "description": "Structured Markdown overview of Joseph Muiruri's backend, cloud, Kubernetes (k3s/AWS), and governed MCP AI engineering portfolio, case studies, and technical articles.",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "version": "1.0.0",
+      "url": "https://muiruri.top/llms.txt",
+      "capabilities": [
+        "portfolio_overview",
+        "case_study_discovery",
+        "technical_articles_index",
+        "capabilities_summary"
+      ],
+      "representativeQueries": [
+        "Summarize Joseph Muiruri's backend, cloud, and AI engineering experience",
+        "List production SaaS and Kubernetes case studies built by Joseph Muiruri",
+        "Read technical articles on Agentic AI web readiness and k3s debugging"
+      ]
+    },
+    {
+      "identifier": "urn:air:muiruri.top:ruirutitans-mcp:showcase",
+      "displayName": "Ruiru Titans Governed MCP Server (Live Reference Implementation)",
+      "description": "Production Streamable HTTP Model Context Protocol (MCP) server built and operated by Joseph Muiruri exposing 20 deterministic football analytics tools.",
+      "type": "application/mcp-server-card+json",
+      "version": "1.0.0",
+      "url": "https://ruirutitans.com/api/mcp/",
+      "capabilities": [
+        "list_categories",
+        "get_standings",
+        "get_fixtures",
+        "get_top_scorers",
+        "get_h2h_comparison"
+      ],
+      "representativeQueries": [
+        "Inspect a live governed MCP server built by Joseph Muiruri",
+        "Query live tournament standings and fixtures via MCP tools"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Joseph Muiruri — Backend, Cloud & AI Systems Engineer
+
+> Official engineering portfolio, production case studies, technical articles, and service capabilities for Joseph Mwangi Muiruri (AWS Certified Solutions Architect, Cloud & AI Systems Engineer based in Nairobi, Kenya).
+
+I design, containerize, and operate production business systems combining Python/Django, Next.js/React, PostgreSQL/MySQL, Kubernetes (k3s/AWS EKS), Argo CD GitOps, and governed Model Context Protocol (MCP) AI assistants.
+
+## Core Portfolio & Engineering Hubs
+
+- [Home & Engineering Overview](https://muiruri.top/): Executive summary, featured production systems, certifications, FAQ, and contact pathways.
+- [Production Case Studies](https://muiruri.top/projects/): Full architectural case studies with diagrams, security guardrails, and outcomes.
+- [Technical Articles & Engineering Notes](https://muiruri.top/articles/): Deep-dives on Agentic AI web readiness, Kubernetes DNS debugging, AWS Amplify Gen 3, and single-VPS ops postmortems.
+- [Capabilities & Services](https://muiruri.top/capabilities/): Multi-tenant SaaS, cloud infrastructure, GitOps CI/CD, observability, and governed AI/MCP engineering.
+- [About Joseph Muiruri](https://muiruri.top/about/): Experience timeline, certifications (AWS SAA, AWS CCP, LFS158 Kubernetes), and engineering principles.
+- [Contact & Inquiries](https://muiruri.top/contact/): Client engagement, architecture reviews, and full-time engineering role inquiries.
+
+## Featured Production Systems
+
+- [RentFlow — Multi-Tenant Property SaaS & Governed MCP AI](https://muiruri.top/projects/rentflow/): Django + React + M-Pesa C2B/KCB reconciliation + zero-trust MCP assistant.
+- [CleaHub — Multi-Tenant Retail & Service SaaS](https://muiruri.top/projects/cleahub/): Inventory, POS, repairs, boda-boda fleet, and double-entry cashflow platform.
+- [Ruiru Titans FC — Live Tournament Platform & AI Assistant](https://muiruri.top/projects/ruiru-titans/): Django + React + MySQL + k3s/Argo CD with `4/4` Lighthouse Agentic Browsing and live `/api/mcp/` gateway.
+- [Why Agentic AI Readiness Is the New Website Testing Standard](https://muiruri.top/articles/agentic-ai-web-readiness-standard/): Executive & engineering guide to `4/4` Agentic Browsing, Core Web Vitals, Trusted Types, and WCAG AA testing.
+
+## Machine-Readable Discovery
+
+- [Agentic Resource Discovery Manifest (ARD v0.9)](https://muiruri.top/.well-known/ard.json): Standard JSON catalog for AI agents and registries.
+- [XML Sitemap](https://muiruri.top/sitemap.xml): Canonical trailing-slash URL index.
+- [Curriculum Vitae (PDF)](https://muiruri.top/docs/Joseph_Muiruri_CV.pdf): 2-page engineering CV.

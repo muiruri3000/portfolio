@@ -55,6 +55,11 @@ export const metadata: Metadata = {
     "Nairobi",
   ],
   authors: [{ name: profile.fullName, url: profile.githubUrl }],
+  alternates: {
+    types: {
+      "text/markdown": "/llms.txt",
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",

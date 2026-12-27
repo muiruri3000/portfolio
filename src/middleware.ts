@@ -37,6 +37,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", cspHeader);
   response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  response.headers.set("Link", '</.well-known/ard.json>; rel="ard"');
 
   return response;
 }
@@ -45,7 +46,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|_next/static|_next/image|images|docs|favicon.ico|icon.svg|robots.txt|sitemap.xml|healthz).*)",
+        "/((?!api|_next/static|_next/image|images|docs|\\.well-known|llms\\.txt|favicon.ico|icon.svg|robots.txt|sitemap.xml|healthz).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

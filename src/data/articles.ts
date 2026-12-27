@@ -7,6 +7,158 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "agentic-ai-web-readiness-standard",
+    title:
+      "Your Next High-Value Customer Might Not Use a Mouse: Why Agentic AI Readiness Is the New Website Testing Standard",
+    platform: "Engineering Note",
+    url: "/articles/agentic-ai-web-readiness-standard/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "A practical guide for business leaders and product teams on why Chrome Lighthouse 4/4 Agentic Browsing (llms.txt, ARD v0.9), Core Web Vitals, zero-trust CSP/Trusted Types security, and dual-theme WCAG AA testing directly drive AI search visibility, automation reliability, and conversions.",
+    tags: [
+      "Agentic AI",
+      "Lighthouse",
+      "Core Web Vitals",
+      "Web Security",
+      "Accessibility",
+      "MCP",
+    ],
+    sections: [
+      {
+        heading: "1. What Changed: From Keyword Crawling to the Agentic Web",
+        paragraphs: [
+          "For the past decade, businesses tested websites for two visitors: humans on mobile phones and traditional search crawlers indexing keywords. Today, a third visitor is rapidly becoming the gatekeeper between your business and your customers: autonomous AI agents.",
+          "When a prospective buyer asks ChatGPT Search, Google AI Overviews, Claude, or Perplexity to compare vendors, verify capabilities, or inspect live platform status, an AI agent visits your domain on their behalf. Google Chrome's Lighthouse and PageSpeed Insights now explicitly grade websites on a dedicated Agentic Browsing (4/4) category alongside Performance, Accessibility, Best Practices, and SEO.",
+        ],
+        bullets: [
+          {
+            label: "AI Answer Engines Summarize You Directly:",
+            text: "LLM-powered search engines read /llms.txt and entity-linked Schema.org JSON-LD first so they can cite your services accurately without burning crawl budgets or hallucinating outdated details.",
+          },
+          {
+            label: "Agent Registries Discover Live Capabilities:",
+            text: "Through Agentic Resource Discovery (/.well-known/ard.json), AI clients and enterprise registries automatically discover governed Model Context Protocol (MCP) servers and AI endpoints.",
+          },
+          {
+            label: "Browser-Driving Agents Navigate Your Accessibility Tree:",
+            text: "Autonomous browser agents do not see CSS styling first — they read your DOM Accessibility Tree. Malformed definition lists (<dl>), skipped headings, or unnamed icon buttons cause agents to misclick or abandon your site for a competitor's.",
+          },
+        ],
+        callout:
+          "Most production websites today — even visually polished ones — fail Agentic Browsing out of the box because SPA fallbacks return <!DOCTYPE html> where AI agents expect Markdown (/llms.txt) or ARD JSON (/.well-known/ard.json).",
+      },
+      {
+        heading: "2. How an Agent-Ready, Speed-Hardened Web Platform Works",
+        paragraphs: [
+          "An agent-ready web architecture serves human visitors, LLM answer engines, and automated agent registries from one fast, zero-trust edge layer while keeping live database access strictly behind a governed MCP gateway.",
+        ],
+        images: [
+          {
+            src: "/images/articles/agentic-web-readiness-architecture.png",
+            alt: "Reference architecture for an agent-ready and speed-hardened web platform combining Edge CDN, CSP Nonces, Trusted Types, /llms.txt, ARD v0.9, responsive WebP media resizing, and a governed MCP gateway.",
+            caption:
+              "End-to-end architecture connecting human visitors, LLM crawlers, and ARD registries through HTTP/3 caching, zero-trust CSP/Trusted Types, /llms.txt + /.well-known/ard.json discovery, responsive WebP media, and a scoped MCP gateway.",
+          },
+        ],
+        bullets: [
+          {
+            label: "1. Unified Edge Entry:",
+            text: "Mobile visitors, LLM search crawlers, and ARD registries hit HTTP/3 with 1-year immutable asset caching.",
+          },
+          {
+            label: "2. Zero-Trust Browser Security:",
+            text: "Per-request cryptographic CSP nonces (no 'unsafe-inline'), Trusted Types (TrustedHTML & TrustedScriptURL), COOP, and HSTS preload protect against DOM-based XSS.",
+          },
+          {
+            label: "3. Dedicated Discovery Tier:",
+            text: "/llms.txt and /.well-known/ard.json return verified Markdown and ARD v0.9 JSON — never SPA HTML fallbacks — while UI pages expose clean WCAG AA semantics and JSON-LD.",
+          },
+          {
+            label: "4. Responsive Media & Governed MCP:",
+            text: "Disk-cached WebP resizers cut image payloads by 85–96%, while /api/mcp/ exposes deterministic, permission-checked tools instead of brittle HTML scraping.",
+          },
+        ],
+      },
+      {
+        heading: "3. Five Business Benefits of Ramping Up These Tests Now",
+        bullets: [
+          {
+            label: "Higher Visibility in AI Search & Answers:",
+            text: "ChatGPT Search, Google AI Overviews, Perplexity, and Claude read /llms.txt and clean semantic trees to cite your site accurately instead of skipping JS-heavy pages.",
+          },
+          {
+            label: "Zero-Friction Agent & MCP Discovery:",
+            text: "ARD v0.9 (/.well-known/ard.json) lets agent registries and desktop/IDE MCP clients discover and integrate your services without manual configuration.",
+          },
+          {
+            label: "Sub-Second Mobile Speed & Lower Bandwidth Costs:",
+            text: "Responsive WebP delivery, parallel API + LCP preloading, and 1-year immutable caching eliminate multi-second delays and repeat-visit re-downloads.",
+          },
+          {
+            label: "Enterprise Security & Hydration Stability:",
+            text: "Enforcing CSP nonces, Trusted Types, COOP, and Cloudflare email-obfuscation hygiene eliminates DOM XSS sinks and prevents third-party edge scripts from breaking React hydration.",
+          },
+          {
+            label: "100/100 Dual-Theme Accessibility & Legal Protection:",
+            text: "Testing Light and Dark modes with axe-core catches low-contrast badges, untappable 8px mobile buttons, and skipped heading levels before customers or agents hit them.",
+          },
+        ],
+      },
+      {
+        heading: "4. Real Production Benchmarks Across Live Deployments",
+        paragraphs: [
+          "Applying this automated verification suite across live Next.js, Vite/React, Nginx/k3s, and Django production platforms produced immediate, measurable improvements:",
+        ],
+        bullets: [
+          {
+            label: "Image & Brand Crest Savings:",
+            text: "Single CMS photos dropped from 185.5 KiB (2400px JPEG) to 6.8 KiB (480w WebP, -96.3%), and header logos dropped from 270.6 KiB to 1.68 KiB (-99.4%).",
+          },
+          {
+            label: "Repeat-Visit Cache Gains:",
+            text: "Upgrading WhiteNoise and SHA-256 media headers from default 4-hour TTLs to 1-year immutable caching eliminated 1,604 KiB of redundant downloads.",
+          },
+          {
+            label: "Lighter Bundles & DOM:",
+            text: "Lazy-loading secondary views, splitting pure utilities out of view files, and paginating large lists cut entry JS bundles by 40%–89% and reduced DOM elements by 32.6%.",
+          },
+          {
+            label: "Verified Scores:",
+            text: "Achieved 100 Best Practices, 100 SEO, 0 axe-core WCAG AA violations across Light and Dark modes, and 4/4 Chrome Lighthouse Agentic Browsing.",
+          },
+        ],
+        callout:
+          "Subtle bug caught only by automated browser testing: a single raw placeholder email inside an HTML <input> caused Cloudflare's edge proxy to rewrite the DOM before React hydration and inject an un-nonced blocking script — triggering CSP violations, React 19 TrustedHTML errors, and a 550 ms delay simultaneously.",
+      },
+      {
+        heading: "5. Recommended 5-Gate Production Readiness Checklist",
+        bullets: [
+          {
+            label: "Gate 1 — Agentic Discovery (4/4):",
+            text: "Publish and validate /llms.txt, /.well-known/ard.json, /.well-known/ai-catalog.json, and explicit Nginx 404 guards against SPA HTML fallbacks.",
+          },
+          {
+            label: "Gate 2 — Core Web Vitals Speed:",
+            text: "Enforce responsive WebP with explicit width/height (0.000 CLS), inline critical CSS, parallel LCP preload, and 1-year immutable cache lifetimes.",
+          },
+          {
+            label: "Gate 3 — Zero-Trust Browser Security:",
+            text: "Ship CSP nonces (or script-src 'self' with externalized bootstrap), TrustedHTML/TrustedScriptURL policies, COOP, and HSTS preload with zero console alerts.",
+          },
+          {
+            label: "Gate 4 — Dual-Theme WCAG AA Accessibility:",
+            text: "Verify 0 axe-core violations in both Light and Dark modes, 24x24px+ touch targets with GPU scaleX indicators, sequential headings, and clean <dl> trees.",
+          },
+          {
+            label: "Gate 5 — Continuous CI Regression Gates:",
+            text: "Automate schema validators, Headless Chrome checks, and synthetic uptime probes on every release so no future upload or deploy silently degrades scores.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "alpine-musl-ndots-k3s-dns-debugging",
     title:
       "Why My Next.js App Couldn't Find Postgres on k3s (Even Though Both Were Running): The Alpine ndots:5 DNS Trap",

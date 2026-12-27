@@ -7,6 +7,11 @@ export interface ImageMeta {
 }
 
 export const IMAGE_MANIFEST: Record<string, ImageMeta> = {
+  "/images/articles/agentic-web-readiness-architecture.png": {
+    "width": 2147,
+    "height": 972,
+    "webp": "/images/articles/agentic-web-readiness-architecture.webp"
+  },
   "/images/articles/amplify-gen3-deployment-succeeded.png": {
     "width": 1024,
     "height": 340,
