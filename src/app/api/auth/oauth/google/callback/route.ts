@@ -7,6 +7,7 @@ import {
   exchangeGoogleCode,
   fetchGoogleUserInfo,
   getGoogleCallbackUrl,
+  getPublicOrigin,
   isGoogleOAuthConfigured,
   statesMatch,
 } from "@/lib/security/oauth";
@@ -15,7 +16,7 @@ import { recordAuditLog } from "@/lib/security/audit";
 import { getClientIp } from "@/lib/security/rate-limit";
 
 function redirectWithError(requestUrl: string, errorCode: string) {
-  const loginUrl = new URL("/admin/login/", requestUrl);
+  const loginUrl = new URL("/admin/login/", getPublicOrigin(requestUrl));
   loginUrl.searchParams.set("error", errorCode);
   const response = NextResponse.redirect(loginUrl);
   clearOAuthCookies(response);
@@ -59,6 +60,19 @@ export async function GET(request: Request) {
   const codeVerifier = cookieStore.get(OAUTH_VERIFIER_COOKIE)?.value;
 
   if (!code || !codeVerifier || !statesMatch(receivedState, expectedState)) {
+    const reason = !code
+      ? "missing_code"
+      : !codeVerifier || !expectedState
+        ? "missing_oauth_cookie"
+        : "state_mismatch";
+    await recordAuditLog({
+      actorEmail: "unknown",
+      action: "LOGIN_FAILED",
+      entityType: "AdminUser",
+      entityId: "oauth-google-state",
+      ipAddress: ip,
+      metadata: { provider: "google", reason },
+    });
     return redirectWithError(request.url, "oauth_invalid_state");
   }
 
@@ -149,7 +163,9 @@ export async function GET(request: Request) {
     metadata: { provider: "google" },
   });
 
-  const response = NextResponse.redirect(new URL("/admin/", request.url));
+  const response = NextResponse.redirect(
+    new URL("/admin/", getPublicOrigin(request.url))
+  );
   clearOAuthCookies(response);
   return response;
 }

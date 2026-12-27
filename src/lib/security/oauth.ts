@@ -34,23 +34,25 @@ export function isGoogleOAuthConfigured(): boolean {
   );
 }
 
-export function getGoogleCallbackUrl(requestUrl: string): string {
-  const configured = process.env.GOOGLE_REDIRECT_URI?.trim();
-  if (configured) return configured;
-
+export function getPublicOrigin(requestUrl: string): string {
   try {
     const parsed = new URL(requestUrl);
     if (
       parsed.hostname === "localhost" ||
       parsed.hostname === "127.0.0.1"
     ) {
-      return `${parsed.origin}/api/auth/oauth/google/callback`;
+      return parsed.origin;
     }
   } catch {
     // Fall through to canonical site URL
   }
+  return getSiteUrl();
+}
 
-  return `${getSiteUrl()}/api/auth/oauth/google/callback`;
+export function getGoogleCallbackUrl(requestUrl: string): string {
+  const configured = process.env.GOOGLE_REDIRECT_URI?.trim();
+  if (configured) return configured;
+  return `${getPublicOrigin(requestUrl)}/api/auth/oauth/google/callback`;
 }
 
 export function generateOAuthState(): string {

@@ -149,7 +149,7 @@ export function AdminLoginForm() {
         </div>
 
         <a
-          href="/api/auth/oauth/google"
+          href="/api/auth/oauth/google/"
           className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-border bg-white px-4 text-sm font-medium text-heading transition-colors hover:bg-slate-50"
         >
           <svg

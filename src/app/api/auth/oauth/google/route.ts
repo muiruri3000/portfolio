@@ -7,12 +7,13 @@ import {
   generateOAuthState,
   generatePkcePair,
   getGoogleCallbackUrl,
+  getPublicOrigin,
   isGoogleOAuthConfigured,
 } from "@/lib/security/oauth";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 export async function GET(request: Request) {
-  const loginBase = new URL("/admin/login/", request.url);
+  const loginBase = new URL("/admin/login/", getPublicOrigin(request.url));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`oauth-start:${ip}`, 20, 15 * 60 * 1000);
   if (!rate.allowed) {
