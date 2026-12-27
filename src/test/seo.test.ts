@@ -68,7 +68,7 @@ describe("Technical SEO & Crawl Hygiene", () => {
     );
     expect(meta.openGraph?.images).toBeDefined();
     expect(meta.twitter?.images).toEqual([
-      "/images/projects/ruirutitans-architecture.jpg",
+      "/images/articles/k3s-alpine-ndots-dns-architecture.png",
     ]);
   });
 

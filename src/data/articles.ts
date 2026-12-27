@@ -37,6 +37,14 @@ export const articles: ExternalArticle[] = [
         paragraphs: [
           "Adding a Google button is easy; making sure random strangers cannot log into your admin panel is the important part. I put four simple safety checks in place:",
         ],
+        images: [
+          {
+            src: "/images/articles/google-oauth-nextjs-k3s-architecture.png",
+            alt: "Architecture diagram of Google OAuth 2.0 sign-in flow across Admin Browser, Google OIDC, Cloudflare Edge, Traefik Ingress, Next.js 15 app, and PostgreSQL allowlist tables on k3s.",
+            caption:
+              "How the login flows: (1) the admin opens muiruri.top through Cloudflare (with Email Obfuscation off); (2) Traefik routes the request over HTTPS to Next.js; (3) the browser signs in directly with Google using one-time safety codes; (4) Next.js verifies the email against the PostgreSQL allowlist; and (5) saves the linked Google ID and audit entry.",
+          },
+        ],
         bullets: [
           {
             label: "One-time safety codes for every login:",
@@ -310,6 +318,14 @@ export const articles: ExternalArticle[] = [
         paragraphs: [
           "Many teams treat search ranking (SEO) as a quick writing task: add a page title, write a short description, and hope Google puts the site at the top. When I audited six of my live websites, I found the biggest ranking problems were actually hidden engineering bugs.",
           "Some pages accidentally told Google they were duplicates of the homepage. Missing text files returned full HTML web pages instead of simple instructions. Huge, unresized photos slowed phones down past 6 seconds. Fixing these behind-the-scenes basics made a much bigger difference than tweaking keywords.",
+        ],
+        images: [
+          {
+            src: "/images/articles/technical-seo-speed-agentic-architecture.png",
+            alt: "Architecture diagram showing visitors, search crawlers, and AI agents flowing through 1-year edge caching and CSP security headers to optimized web pages, responsive WebP images, /llms.txt, and ARD manifests.",
+            caption:
+              "How everything connects: (1) visitors, search crawlers, and AI agents enter through one fast layer; (2) caching and security headers protect and speed up every request; (3) pages expose structured data alongside /llms.txt and ARD manifests; and (4) right-sized WebP images and clean robots.txt/sitemap files keep crawling and loading fast.",
+          },
         ],
       },
       {
@@ -638,6 +654,14 @@ export const articles: ExternalArticle[] = [
           "Think of DNS like a phone book that turns friendly names into number addresses. By default, Kubernetes sets a rule called ndots:5 — which means any name with fewer than 5 dots is treated as 'incomplete', so the container tries sticking extra host company domains onto the end of it first.",
           "My server provider added three extra domains to that search list. Because the database's internal name only has 4 dots, Alpine Linux tried all those extra domains at the same time. When one failed, Alpine gave up on the entire lookup — even though Kubernetes' own phone book knew the exact address all along.",
         ],
+        images: [
+          {
+            src: "/images/articles/k3s-alpine-ndots-dns-architecture.png",
+            alt: "Before and after diagram comparing ndots:5 DNS lookups failing through ISP search domains against ndots:2 resolving directly via CoreDNS to Postgres.",
+            caption:
+              "Before vs. after: (1–2) with ndots:5, the Alpine container queried external ISP search domains and gave up before reaching Postgres; (3–4) lowering ndots to 2 sends the lookup straight to CoreDNS, connecting to Postgres immediately.",
+          },
+        ],
       },
       {
         heading: "The Simple Fix",
@@ -737,6 +761,14 @@ export const articles: ExternalArticle[] = [
           "My server has 5.3 GiB of memory shared across four live groups of apps: ruirutitans, portfolio, monitoring, and argocd.",
           "To run a database setup command quickly, I ran npm ci right on the live server itself. Installing all those Node packages ate up all available RAM and overflow memory (swap) in seconds. Under that pressure, Traefik — the traffic router for every site — crashed and kept restarting, briefly taking down muiruri.top, ruirutitans.com, and grafana.muiruri.top at once.",
         ],
+        images: [
+          {
+            src: "/images/articles/k3s-npm-ci-traefik-architecture.png",
+            alt: "Before and after diagram comparing npm ci exhausting VPS RAM and crashing Traefik against running builds in GitHub Actions CI and pushing images via GHCR.",
+            caption:
+              "What broke vs. the safe workflow: (1–2) running npm ci directly on the VPS filled all RAM and swap, crashing Traefik and all hosted sites; (3–4) moving builds to GitHub Actions and pushing ready-made images through GHCR keeps memory flat on the live server.",
+          },
+        ],
       },
       {
         heading: "The 30-Second Recovery",
@@ -832,6 +864,12 @@ export default nextConfig;`,
         callout:
           "One push to main now updates AWS Amplify and triggers my Kubernetes rollout at the same time.",
         images: [
+          {
+            src: "/images/articles/nextjs-dual-deploy-amplify-k3s-architecture.png",
+            alt: "Dual-deployment architecture diagram showing one GitHub main branch using NEXT_OUTPUT to deploy to both AWS Amplify Gen 3 (OpenNext + CloudFront) and a flat-rate k3s VPS (GHCR + Argo CD + Traefik).",
+            caption:
+              "One codebase, two hosting targets: (1) a single NEXT_OUTPUT flag in next.config.ts picks the right build format; (2) AWS Amplify Gen 3 runs OpenNext behind CloudFront with CloudWatch and budget alerts; and (3) GitHub Actions + Argo CD deploys the same commit to a flat-rate k3s server.",
+          },
           {
             src: "/images/articles/amplify-gen3-deployment-succeeded.png",
             alt: "AWS Amplify Gen 3 production deployment succeeded in 1 minute 3 seconds with Active status and Instant rollback",
