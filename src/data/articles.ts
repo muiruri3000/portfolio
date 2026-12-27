@@ -7,6 +7,175 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "how-websites-rank-high-on-google",
+    title:
+      "What Actually Helps Websites and Posts Rank High on Google (Beyond Basic SEO)",
+    platform: "Engineering Note",
+    url: "/articles/how-websites-rank-high-on-google/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "Once your website is fast and technically clean, what actually pushes pages onto Page 1 of Google? Seven practical factors written in plain English — from real-world experience and backlinks to internal link clusters, freshness, and Search Console habits.",
+    tags: [
+      "Technical SEO",
+      "Google Ranking",
+      "Backlinks",
+      "Content Strategy",
+      "Agentic AI",
+      "Search Console",
+    ],
+    sections: [
+      {
+        heading: "Why Technical Fixes Are Only the Starting Line",
+        paragraphs: [
+          "Making your website fast, secure, and mobile-friendly gets you into the race — it tells Google your site is healthy and easy to read. From there, what pushes a post onto Page 1 comes down to three simple things: helpful real-world content, trust signals from other sites, and good reader experience.",
+        ],
+        images: [
+          {
+            src: "/images/articles/google-ranking-factors-architecture.png",
+            alt: "Diagram showing how off-page backlinks and community shares feed into first-hand website content, internal link clusters, fast titles, and fresh updates, which then rank in Google Search, Bing, and AI Overviews.",
+            caption:
+              "How Google ranking signals connect: (1) links and shares from trusted sites point visitors to your domain; (2) clear, experience-based articles connect into topic clusters; (3) fast pages and fresh dates keep readers engaged; (4–5) Google Search Console and Bing feed both classic search results and AI answers.",
+          },
+        ],
+      },
+      {
+        heading: "1. Real, First-Hand Experience",
+        paragraphs: [
+          "Google rewards articles written by someone who actually solved the problem — not generic summaries rewritten from other blogs.",
+        ],
+        bullets: [
+          {
+            label: "Show your real work:",
+            text: "Include real error messages, before-and-after numbers, architecture diagrams, and practical fixes you tested yourself.",
+          },
+          {
+            label: "Make ownership clear:",
+            text: "Add your real name as the author, accurate publish and update dates, and links to live projects or public code that prove your experience.",
+          },
+        ],
+      },
+      {
+        heading: "2. Quality Backlinks (Votes of Trust)",
+        paragraphs: [
+          "Think of a backlink like a personal recommendation from another website. A handful of genuine links from relevant places beats hundreds of spam links.",
+        ],
+        bullets: [
+          {
+            label: "Connect your own live surfaces:",
+            text: "Link back to your main website from your GitHub profile README, LinkedIn Featured section, and the footer of live client or personal apps you built.",
+          },
+          {
+            label: "Cross-publish smartly:",
+            text: "Share short summaries on Dev.to, Hashnode, Medium, or LinkedIn with a clear link back to the original article on your own domain.",
+          },
+          {
+            label: "Share helpful answers in niche communities:",
+            text: "Posting real incident write-ups in relevant Reddit, Hacker News, or Stack Overflow threads naturally earns real readers and links.",
+          },
+        ],
+      },
+      {
+        heading: "3. Match the Exact Words People Search",
+        bullets: [
+          {
+            label: "Use natural search phrases:",
+            text: "Put the exact phrase someone would type into Google inside your page title, URL, and opening paragraph — for example, 'Alpine ndots:5 k3s DNS fix' instead of a vague clever headline.",
+          },
+          {
+            label: "Answer first, explain second:",
+            text: "Start with a short, direct answer to the question before diving into the full walkthrough. That format wins both Google Featured Snippets and AI answer boxes.",
+          },
+        ],
+      },
+      {
+        heading: "4. Internal Links and Topic Clusters",
+        paragraphs: [
+          "Google trusts a website that covers a topic deeply more than a site with random unrelated posts.",
+        ],
+        bullets: [
+          {
+            label: "Link related articles together:",
+            text: "Group 5–10 focused posts around each of your core areas (like Kubernetes, web security, or SaaS architecture) and cross-link them so both readers and crawlers keep exploring.",
+          },
+          {
+            label: "Point to your core pages:",
+            text: "Include natural links from articles to your main case studies, services, or contact pages.",
+          },
+        ],
+      },
+      {
+        heading: "5. Keep Best Posts Fresh",
+        paragraphs: [
+          "Older articles lose rankings when frameworks, tools, or screenshots go out of date. Updating a strong post once or twice a year — and updating its real 'last modified' date in your sitemap — often lifts rankings faster than writing a brand-new post from scratch.",
+        ],
+      },
+      {
+        heading: "6. Earn More Clicks (and Keep Readers Reading)",
+        bullets: [
+          {
+            label: "Clear titles and real numbers:",
+            text: "Aim for concise titles (50–60 characters) and short descriptions (140–155 characters) mentioning concrete outcomes like '-96% image size' or '30-second recovery'.",
+          },
+          {
+            label: "Make posts easy to scan:",
+            text: "Short paragraphs, clean headings, simple diagrams, copy-ready snippets, and a 'Related Articles' block keep visitors reading instead of hitting the Back button.",
+          },
+        ],
+      },
+      {
+        heading: "7. Submit Once, Then Review Monthly",
+        bullets: [
+          {
+            label: "Google Search Console:",
+            text: "Verify your domain, submit your sitemap.xml, and click 'Request Indexing' right after publishing a new article.",
+          },
+          {
+            label: "Bing Webmaster Tools:",
+            text: "Use the one-click import from Google Search Console. Bing's index helps power ChatGPT Search, Microsoft Copilot, and DuckDuckGo.",
+          },
+          {
+            label: "Spot quick wins (positions 6–20):",
+            text: "Once a month, check which search terms already sit on Page 2 or the bottom of Page 1. Adding one clear paragraph or FAQ answering that exact query often nudges it into the top 5.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Backlink:",
+            text: "A clickable link from another website pointing to yours, which Google treats as a vote of trust.",
+          },
+          {
+            label: "E-E-A-T:",
+            text: "Google's quality guideline standing for Experience, Expertise, Authoritativeness, and Trustworthiness.",
+          },
+          {
+            label: "Search intent:",
+            text: "The real goal behind what someone types into Google (for example, fixing a bug vs. comparing tools).",
+          },
+          {
+            label: "Topic cluster:",
+            text: "A group of closely related articles that link to each other and build authority around one main subject.",
+          },
+          {
+            label: "Featured Snippet:",
+            text: "The short highlighted answer box Google sometimes shows right at the top of search results.",
+          },
+          {
+            label: "Click-Through Rate (CTR):",
+            text: "The percentage of people who see your site in search results and actually click on it.",
+          },
+          {
+            label: "Google Search Console:",
+            text: "Google's free dashboard showing which searches bring visitors to your site and whether pages are properly indexed.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "google-oauth-nextjs-k3s-production-lessons",
     title:
       "Adding Free Google Sign-In to Next.js & Kubernetes (k3s): Real Production Bugs and Fixes",
