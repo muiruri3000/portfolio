@@ -14,5 +14,5 @@ spec:
       app.kubernetes.io/name: traefik
   endpoints:
     - port: metrics
-      interval: 30s
+      interval: 60s
       path: /metrics

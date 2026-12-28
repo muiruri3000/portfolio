@@ -17,10 +17,10 @@ kubeProxy:
 
 prometheus:
   prometheusSpec:
-    retention: 15d
-    retentionSize: "5GB"
-    scrapeInterval: 30s
-    evaluationInterval: 30s
+    retention: 7d
+    retentionSize: "3GB"
+    scrapeInterval: 60s
+    evaluationInterval: 60s
     # Allow Prometheus to discover ServiceMonitors & Probes across all namespaces
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
