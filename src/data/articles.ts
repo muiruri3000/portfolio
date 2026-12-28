@@ -31,6 +31,14 @@ export const articles: ExternalArticle[] = [
           "Paying a separate yearly Truehost renewal for every website or client project adds up quickly — even when most sites sit idle most of the day.",
           "With a single Linux VPS running lightweight Kubernetes (k3s), I pay for one server and host multiple projects side by side: my portfolio, Ruiru Titans, monitoring, and Argo CD — each in its own isolated room (namespace).",
         ],
+        images: [
+          {
+            src: "/images/articles/k3s-multi-site-cloudflare-free-architecture.png",
+            alt: "Architecture diagram showing visitors reaching Cloudflare Free Edge (DNS, DDoS protection, caching, and Edge HTTPS), connecting over Full (Strict) TLS with a 15-year Origin Cert to Traefik Ingress on a single k3s Linux VPS, which routes traffic to isolated portfolio, ruirutitans, monitoring, and argocd namespaces.",
+            caption:
+              "How one k3s VPS hosts multiple sites safely: (1) visitors hit Cloudflare Free; (2) Cloudflare connects to Traefik over Full (Strict) TLS using a 15-year Origin Cert; (3) muiruri.top routes to the portfolio namespace; and (4) ruirutitans.com routes to the ruirutitans namespace.",
+          },
+        ],
       },
       {
         heading: "How One Server Safely Hosts Multiple Sites",
