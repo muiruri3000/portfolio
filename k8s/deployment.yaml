@@ -28,7 +28,7 @@ spec:
             value: "2"
       containers:
         - name: portfolio
-          image: ghcr.io/muiruri3000/portfolio:0ed309259d044664292c4c4c45767b4189028003
+          image: ghcr.io/muiruri3000/portfolio:133782d600f7b77497939c6a012531ff1237a369
           imagePullPolicy: Always
           ports:
             - name: http
