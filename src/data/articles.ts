@@ -7,6 +7,69 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "ruirutitans-kubernetes-revision-guide",
+    title: "Kubernetes Revision Guide: Ruiru Titans on k3s (With PDF)",
+    platform: "Engineering Note",
+    url: "/articles/ruirutitans-kubernetes-revision-guide/",
+    publishedDate: "Dec 2026",
+    readTime: "5 min read",
+    summary:
+      "A plain-language revision guide covering every Kubernetes component used in Ruiru Titans — Namespace, Traefik Ingress, TLS termination, Services, Pods, ConfigMaps, Secrets, PVCs, probes, control plane, containerd, RBAC, and ServiceAccounts — with a downloadable 4-page vector PDF.",
+    tags: ["Kubernetes", "k3s", "DevOps", "RBAC", "Traefik", "Security"],
+    sections: [
+      {
+        heading: "Download the 4-Page PDF Guide",
+        paragraphs: [
+          "This guide breaks down Kubernetes using the real manifests running Ruiru Titans on a single-VPS k3s cluster. You can download the full 4-page vector PDF at /docs/ruirutitans-kubernetes-revision.pdf.",
+        ],
+        callout:
+          "Download PDF: /docs/ruirutitans-kubernetes-revision.pdf — includes the architecture diagram, live request sequence, Pod startup lifecycle, component table, control plane, containerd, RBAC, ServiceAccounts, glossary, and 5 practice quiz questions.",
+      },
+      {
+        heading: "What's Inside",
+        bullets: [
+          {
+            label: "Page 1 — Big-Picture Architecture:",
+            text: "How Users, Traefik Ingress, TLS Secrets, Services, Pods, ConfigMaps, Secrets, PVCs, MySQL, and Prometheus connect inside the ruirutitans namespace.",
+          },
+          {
+            label: "Page 2 — Data Flow & Pod Startup Lifecycle:",
+            text: "Step-by-step live HTTPS request flow, the 5-step Django/Gunicorn startup pipeline, automated health probes, and resource/security guardrails.",
+          },
+          {
+            label: "Page 3 — Reference, Glossary & Self-Test:",
+            text: "A quick-reference component table, plain-language glossary, and 5 practice Grill-Me questions.",
+          },
+          {
+            label: "Page 4 — Control Plane, containerd, RBAC & ServiceAccounts:",
+            text: "How kube-apiserver, etcd/SQLite, kube-scheduler, kube-controller-manager, kubelet, containerd, kube-proxy, RBAC, and ServiceAccounts work together.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "TLS Termination:",
+            text: "Unlocking encrypted HTTPS traffic at the Ingress (Traefik) using a TLS certificate before forwarding plain HTTP to internal Services.",
+          },
+          {
+            label: "RBAC (Role-Based Access Control):",
+            text: "Kubernetes' permission system that decides which users or Pods can read, create, or delete specific resources.",
+          },
+          {
+            label: "ServiceAccount:",
+            text: "A non-human identity assigned to a Pod so it can authenticate to the Kubernetes API or an external secret vault.",
+          },
+          {
+            label: "containerd:",
+            text: "The lightweight container runtime used by k3s to pull images and run Linux containers without Docker.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "adding-safe-ai-and-mcp-to-existing-business-apps",
     title:
       "How to Add AI & MCP to an Existing Business App Without Letting It Hallucinate Your Money",
