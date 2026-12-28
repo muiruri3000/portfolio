@@ -20,6 +20,8 @@ spec:
       labels:
         app: portfolio
     spec:
+      serviceAccountName: portfolio-app
+      automountServiceAccountToken: false
       dnsConfig:
         options:
           - name: ndots
