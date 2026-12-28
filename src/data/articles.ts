@@ -7,6 +7,102 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "hosting-multiple-sites-on-k3s-and-cloudflare-free",
+    title:
+      "How I Replaced Yearly Shared-Hosting Bills With One k3s VPS and Cloudflare's Free Plan",
+    platform: "Engineering Note",
+    url: "/articles/hosting-multiple-sites-on-k3s-and-cloudflare-free/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "Instead of paying separate yearly hosting renewals on Truehost for every project, I put all my sites on one single-node Kubernetes (k3s) VPS using isolated namespaces, Traefik Ingress, and Cloudflare's free plan with Full (Strict) TLS certificates.",
+    tags: [
+      "Kubernetes",
+      "k3s",
+      "Cloudflare",
+      "TLS",
+      "Traefik",
+      "Cost Optimization",
+    ],
+    sections: [
+      {
+        heading: "Why I Stopped Buying Separate Hosting Plans",
+        paragraphs: [
+          "Paying a separate yearly Truehost renewal for every website or client project adds up quickly — even when most sites sit idle most of the day.",
+          "With a single Linux VPS running lightweight Kubernetes (k3s), I pay for one server and host multiple projects side by side: my portfolio, Ruiru Titans, monitoring, and Argo CD — each in its own isolated room (namespace).",
+        ],
+      },
+      {
+        heading: "How One Server Safely Hosts Multiple Sites",
+        bullets: [
+          {
+            label: "Separate Namespaces:",
+            text: "Each site lives in its own Kubernetes namespace (for example, ruirutitans, portfolio, monitoring, and argocd). Updating or restarting one site never touches another.",
+          },
+          {
+            label: "One Front Door (Traefik Ingress):",
+            text: "Traefik listens on ports 80 and 443 and reads the incoming domain name. Requests for ruirutitans.com go to the ruirutitans namespace; requests for muiruri.top go to the portfolio namespace.",
+          },
+          {
+            label: "Least-Privilege Access:",
+            text: "Dedicated ServiceAccounts and RBAC rules keep each app's secrets and permissions scoped to its own namespace.",
+          },
+        ],
+      },
+      {
+        heading: "Leveraging Cloudflare's Free Plan + TLS Certificates",
+        paragraphs: [
+          "You don't need to pay for expensive security appliances or SSL certificates to put multiple sites safely online. Cloudflare's free tier sits in front of my k3s VPS and works hand in hand with TLS certificates stored in Kubernetes Secrets.",
+        ],
+        bullets: [
+          {
+            label: "Free DNS & Proxy Protection:",
+            text: "Cloudflare hides my VPS's real IP address behind its global edge network and filters out basic bot and DDoS traffic before it ever reaches my server.",
+          },
+          {
+            label: "End-to-End HTTPS (Full Strict TLS):",
+            text: "Cloudflare handles HTTPS for visitors, and Traefik terminates TLS at the VPS using a matching TLS Secret (like ruirutitans-tls-cert). Traffic stays encrypted from the user's browser all the way to my server.",
+          },
+          {
+            label: "Faster Page Loads & Caching:",
+            text: "Static assets are cached closer to visitors at Cloudflare's edge, which keeps CPU and bandwidth usage low on my single VPS.",
+          },
+          {
+            label: "Zero Certificate Renewals Per Site:",
+            text: "With Cloudflare Origin Certificates (valid for up to 15 years) stored as Kubernetes TLS Secrets, I don't scramble to renew expiring SSL certificates every 90 days.",
+          },
+        ],
+        callout:
+          "Practical takeaway: One small k3s VPS + Kubernetes namespaces + Traefik + Cloudflare Free gives you enterprise-style isolation, free HTTPS, and predictable monthly cost instead of stacking yearly hosting bills.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "k3s:",
+            text: "A lightweight version of Kubernetes built to run cleanly on a single Linux VPS with low memory usage.",
+          },
+          {
+            label: "Namespace:",
+            text: "A virtual folder inside Kubernetes that isolates one website's Pods, Services, and Secrets from every other site.",
+          },
+          {
+            label: "Traefik Ingress:",
+            text: "The built-in front-door router on k3s that inspects the domain and URL path and forwards each request to the right app.",
+          },
+          {
+            label: "Cloudflare Full (Strict) TLS:",
+            text: "A security mode that encrypts traffic both between the visitor and Cloudflare, and between Cloudflare and your server.",
+          },
+          {
+            label: "TLS Certificate (Origin Cert):",
+            text: "A digital ID file stored in a Kubernetes Secret that lets Traefik prove your server is genuine and decrypt HTTPS traffic from Cloudflare.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "ruirutitans-kubernetes-revision-guide",
     title: "Kubernetes Revision Guide: Ruiru Titans on k3s (With PDF)",
     platform: "Engineering Note",
