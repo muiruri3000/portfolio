@@ -7,6 +7,110 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "fixing-cloudflare-403-googlebot-ai-crawlers-k3s",
+    title:
+      "Why Google & AI Crawlers Got 403 on Cloudflare (And How to Prove They Work)",
+    platform: "Engineering Note",
+    url: "/articles/fixing-cloudflare-403-googlebot-ai-crawlers-k3s/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "A step-by-step troubleshooting story from ruirutitans.com and muiruri.top on k3s behind Cloudflare Free: why browsers saw 200 OK while Google Search Console and ClaudeBot hit HTTP 403, the exact two Cloudflare rules responsible, and the live tests that proved both sites are now open to search engines and AI agents.",
+    tags: [
+      "Cloudflare",
+      "SEO",
+      "Google Search Console",
+      "AI Crawlers",
+      "Kubernetes",
+      "k3s",
+    ],
+    sections: [
+      {
+        heading: "The Symptom: Fine in Your Browser, 403 for Google",
+        paragraphs: [
+          "On muiruri.top, my articles were filling Page 1 of Google Search — including brand-new engineering notes. Yet on ruirutitans.com, hosted on the exact same k3s VPS behind Cloudflare Free, Google Search Console reported HTTP Error 403 on sitemap.xml even though opening it in a browser worked every time.",
+          "Even more confusing: turning off Bot Fight Mode did not fix it, and running curl with a Googlebot User-Agent from my laptop still returned HTTP/2 200.",
+        ],
+        images: [
+          {
+            src: "/images/articles/cloudflare-googlebot-ai-crawler-fix.png",
+            alt: "Architecture diagram showing Googlebot (192.178.4.133-135), AI agents (GPTBot and ClaudeBot), and regular browsers passing through Cloudflare Edge security checks (cf.client.bot Skip rule, Managed Rules / AI Block, Security Events, and Full Strict TLS) to a single k3s VPS serving sitemap.xml, llms.txt, ard.json, and robots.txt.",
+            caption:
+              "How we diagnosed and fixed both 403 blocks: (1) a custom WAF rule (cf.client.bot -> Skip Managed rules) lets verified Googlebot through; (2) turning off 'Block AI training crawlers' stopped 403s on ClaudeBot; (3) Security -> Events pinpointed both exact rule names; and (4) live curl tests + Search Console confirmed HTTP 200 across both domains.",
+          },
+        ],
+      },
+      {
+        heading: "What Cloudflare Security Events Revealed",
+        paragraphs: [
+          "Opening Cloudflare → Security → Events gave us the smoking gun in seconds. Real Googlebot IPs (192.178.4.133, 192.178.4.134, and 192.178.4.135) were being blocked with HTTP 403 — not by Bot Fight Mode, and not by our k3s server — but by two default Cloudflare rules:",
+        ],
+        bullets: [
+          {
+            label: "1. Managed rules blocked Googlebot:",
+            text: "Cloudflare's Managed ruleset returned HTTP 403 when Googlebot fetched /sitemap.xml. Adding a top-priority WAF Custom Rule with expression (cf.client.bot) and action Skip (All managed rules, Browser Integrity Check, Security Level) let verified search engines through without turning off protection for bad bots.",
+          },
+          {
+            label: "2. 'Block AI training crawlers' blocked ClaudeBot:",
+            text: "Testing with ClaudeBot/1.0 returned HTTP/2 403 ('Your request was blocked.'). Security Events traced it directly to Cloudflare Bot Management's 'Block AI training crawlers' rule. Turning that rule off for ruirutitans.com immediately restored HTTP/2 200.",
+          },
+        ],
+      },
+      {
+        heading: "How to Confirm Everything Works With Real Tests",
+        bullets: [
+          {
+            label: "Check robots.txt:",
+            text: "Run curl -s https://muiruri.top/robots.txt and confirm Allow: / is present with only private paths (/admin/, /api/, /healthz/) disallowed and a Sitemap: URL listed.",
+          },
+          {
+            label: "Test AI-ready files & headers:",
+            text: "Run curl -i -A 'GPTBot/1.0' https://muiruri.top/llms.txt and curl -i -A 'ClaudeBot/1.0' https://ruirutitans.com/. Look for HTTP/2 200, real HTML/Markdown content, and the Link: </.well-known/ard.json>; rel='ard' discovery header.",
+          },
+          {
+            label: "Run Google Search Console Test Live URL:",
+            text: "Inspect the URL in Search Console and click Test Live URL (don't rely on the cached crawl date). Confirm Page fetch: Successful, Crawl allowed: Yes, Indexing allowed: Yes, and User-declared canonical matching your main domain.",
+          },
+          {
+            label: "Re-submit sitemap.xml:",
+            text: "After deploying the WAF Skip rule, re-submit sitemap.xml and confirm Status: Success with discovered pages greater than 0 (ruirutitans.com flipped from 403 to Success immediately).",
+          },
+          {
+            label: "Check VPS headroom in Grafana:",
+            text: "When hosting multiple sites on one small VPS, keep an eye on Prometheus retention and scrape intervals (we tuned ours from 15d/30s to 7d/60s, dropping monitoring receive bandwidth by ~36% and disk reads by ~22%).",
+          },
+        ],
+        callout:
+          "Key lesson: If a site works in your browser but returns 403 to Google or AI crawlers behind Cloudflare, stop guessing at Nginx or Kubernetes — open Cloudflare Security → Events first.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "cf.client.bot:",
+            text: "A built-in Cloudflare field that is only true when a request comes from a cryptographically verified search engine or legitimate bot (like Googlebot), so fake scrapers cannot spoof it.",
+          },
+          {
+            label: "Managed rules:",
+            text: "Pre-built firewall rules maintained by Cloudflare that automatically block suspicious or automated traffic — occasionally flagging legitimate crawlers.",
+          },
+          {
+            label: "User-declared canonical:",
+            text: "The main, official URL your webpage tells Google to index when duplicate addresses (like www vs non-www) exist.",
+          },
+          {
+            label: "llms.txt:",
+            text: "A plain Markdown summary file at the root of a site that helps AI assistants accurately read and cite your key pages.",
+          },
+          {
+            label: "Test Live URL:",
+            text: "A Google Search Console tool that fetches your page right now instead of showing an old cached crawl result.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "hosting-multiple-sites-on-k3s-and-cloudflare-free",
     title:
       "How I Replaced Yearly Shared-Hosting Bills With One k3s VPS and Cloudflare's Free Plan",
