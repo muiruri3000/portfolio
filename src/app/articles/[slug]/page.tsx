@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { SmartImage } from "@/components/common/SmartImage";
+import { PaginatedArticleSections } from "@/components/articles/PaginatedArticleSections";
 import { articles as defaultArticles } from "@/data/articles";
 import { getArticlesData, getProfileData } from "@/lib/content";
 import { getRequestNonce } from "@/lib/nonce";
@@ -187,81 +187,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           )}
         </header>
 
-        <div className="space-y-8 rounded-[14px] bg-white p-8 shadow-devfolio">
-          {article.sections.map((section) => (
-            <section key={section.heading} className="space-y-4">
-              <h2 className="font-display text-xl font-bold text-heading">
-                {section.heading}
-              </h2>
-
-              {section.paragraphs?.map((paragraph, idx) => (
-                <p
-                  key={idx}
-                  className="text-[15px] leading-relaxed text-foreground"
-                >
-                  {paragraph}
-                </p>
-              ))}
-
-              {section.code && (
-                <div className="overflow-hidden rounded-lg border border-border bg-slate-950 text-slate-100">
-                  {section.code.filename && (
-                    <div className="border-b border-slate-800 px-4 py-2 font-mono text-xs text-slate-400">
-                      {section.code.filename}
-                    </div>
-                  )}
-                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed">
-                    <code>{section.code.content}</code>
-                  </pre>
-                </div>
-              )}
-
-              {section.bullets && section.bullets.length > 0 && (
-                <ul className="space-y-2.5 pl-5 text-[15px] leading-relaxed text-foreground list-disc">
-                  {section.bullets.map((bullet, idx) => (
-                    <li key={idx}>
-                      {bullet.label && (
-                        <strong className="font-semibold text-heading">
-                          {bullet.label}{" "}
-                        </strong>
-                      )}
-                      {bullet.text}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {section.callout && (
-                <div className="rounded-lg border-l-4 border-[#0062d1] bg-[#0062d1]/5 px-4 py-3 text-sm leading-relaxed text-heading">
-                  {section.callout}
-                </div>
-              )}
-
-              {section.images && section.images.length > 0 && (
-                <div className="space-y-5 pt-2">
-                  {section.images.map((img) => (
-                    <figure
-                      key={img.src}
-                      className="overflow-hidden rounded-xl border border-border bg-slate-50 shadow-sm"
-                    >
-                      <SmartImage
-                        src={img.src}
-                        alt={img.alt}
-                        className="w-full h-auto block"
-                        loading="lazy"
-                      />
-                      {img.caption && (
-                        <figcaption className="border-t border-border bg-white px-4 py-2.5 text-xs text-muted-foreground">
-                          {img.caption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  ))}
-                </div>
-              )}
-            </section>
-          ))}
-        </div>
+        <PaginatedArticleSections
+          sections={article.sections}
+          forcePaginated={article.paginated}
+        />
 
         {relatedArticles.length > 0 && (
           <section

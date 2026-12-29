@@ -153,4 +153,5 @@ export interface ExternalArticle {
   summary?: string;
   tags?: string[];
   sections?: ArticleSection[];
+  paginated?: boolean;
 }
