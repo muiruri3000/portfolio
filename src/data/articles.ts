@@ -7,6 +7,147 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "seo-optimization-step-by-step-guide",
+    title:
+      "SEO Optimization Step by Step: How I Ranked muiruri.top on Page 1 & ruirutitans.com #1",
+    platform: "Engineering Note",
+    url: "/articles/seo-optimization-step-by-step-guide/",
+    publishedDate: "Dec 2026",
+    readTime: "6 min read",
+    summary:
+      "A practical, plain-language 6-step SEO checklist covering crawler access, page identity tags, sitemap.xml, Schema.org JSON-LD, AI-ready files (llms.txt & ard.json), Core Web Vitals, and Search Console verification — using the exact steps that got my sites indexed and ranking fast.",
+    tags: [
+      "SEO",
+      "Cloudflare",
+      "Google Search Console",
+      "Core Web Vitals",
+      "AI Crawlers",
+    ],
+    sections: [
+      {
+        heading: "Step 1 — Make Sure Crawlers Can Actually Reach Your Site",
+        paragraphs: [
+          "The most common reason a good site never ranks is simple: Google is quietly blocked at the door. Before tweaking keywords or writing more blog posts, check robots.txt and your firewall.",
+          "On ruirutitans.com, Cloudflare's Managed rules blocked Googlebot IPs with HTTP 403 while normal browsers saw HTTP 200. Adding a top-priority WAF Skip rule for (cf.client.bot) and disabling 'Block AI training crawlers' opened the door cleanly — and ruirutitans.com hit #1 on Google in roughly 4 hours.",
+        ],
+        images: [
+          {
+            src: "/images/articles/seo-optimization-step-by-step-flow.png",
+            alt: "Six-step SEO pipeline diagram showing: 1. Unblock Crawlers (robots.txt and cf.client.bot), 2. Page Identity (title, canonical, H1), 3. Submit sitemap.xml (GSC Status: Success), 4. Schema and AI Files (JSON-LD, llms.txt, ard.json), 5. Speed and HTTPS (Core Web Vitals + TLS), and 6. Live Test and Rank (Test Live URL + backlinks).",
+            caption:
+              "My 6-step SEO pipeline: (1) unblock crawlers in robots.txt and Cloudflare; (2) give every page unique title, description, canonical, and H1; (3) submit sitemap.xml; (4) add JSON-LD, llms.txt, and ard.json; (5) stay fast on HTTPS; and (6) verify with Test Live URL + real backlinks.",
+          },
+        ],
+      },
+      {
+        heading: "Step 2 — Give Every Page a Clear Identity",
+        bullets: [
+          {
+            label: "Unique <title> tag:",
+            text: "Write a short, descriptive title under ~60 characters telling both humans and Google what the page is about.",
+          },
+          {
+            label: "Meta description:",
+            text: "Summarize the page in 1–2 plain sentences so people actually want to click your link in search results.",
+          },
+          {
+            label: "Canonical URL (<link rel='canonical'>):",
+            text: "Point duplicate variations (www vs non-www, trailing slash) to one official URL so Google never splits ranking credit.",
+          },
+          {
+            label: "One clear <h1> & clean URL slug:",
+            text: "Use readable URLs like /articles/seo-optimization-step-by-step-guide/ and keep heading levels sequential (H1 → H2 → H3).",
+          },
+        ],
+      },
+      {
+        heading: "Step 3 — Publish a Clean sitemap.xml",
+        paragraphs: [
+          "A sitemap.xml file is the table of contents you hand directly to Google. List every public page you want indexed — including About, Fixtures, Results, Standings, Projects, and Articles — using their canonical URLs.",
+          "Submit it inside Google Search Console → Sitemaps and verify that Status reads Success with discovered pages greater than 0.",
+        ],
+      },
+      {
+        heading: "Step 4 — Add Structured Data & AI-Ready Files",
+        bullets: [
+          {
+            label: "Schema.org JSON-LD:",
+            text: "Attach structured metadata (Person, SportsTeam, TechArticle, CollectionPage, BreadcrumbList) so Google understands the exact entity behind your site.",
+          },
+          {
+            label: "llms.txt & /.well-known/ard.json:",
+            text: "Publish a concise Markdown summary at /llms.txt and an ARD catalog at /.well-known/ard.json so AI assistants (ChatGPT, Claude, Perplexity) cite your pages accurately.",
+          },
+          {
+            label: "Open Graph & Twitter cards:",
+            text: "Add preview images and titles so links look crisp when shared on WhatsApp, LinkedIn, or X.",
+          },
+        ],
+      },
+      {
+        heading: "Step 5 — Keep Pages Fast, Mobile-Friendly & HTTPS",
+        bullets: [
+          {
+            label: "Core Web Vitals:",
+            text: "Compress images (WebP), reserve space so layouts don't jump (CLS), and keep heavy JavaScript out of the initial load so pages open instantly on mobile.",
+          },
+          {
+            label: "Full (Strict) HTTPS & Security Headers:",
+            text: "Serve every page over HTTPS (Cloudflare Edge + Origin TLS Secret on k3s) with HSTS and nosniff headers.",
+          },
+          {
+            label: "Internal Linking & Sitelinks:",
+            text: "Use real <a href='...'> links between related articles, categories, and key pages so both visitors and Googlebot can discover everything effortlessly.",
+          },
+        ],
+      },
+      {
+        heading: "Step 6 — Test Live, Request Indexing & Build Real Backlinks",
+        bullets: [
+          {
+            label: "Run Test Live URL in Search Console:",
+            text: "Never trust an old cached crawl date. Confirm Page fetch: Successful, Crawl allowed: Yes, Indexing allowed: Yes, and your exact User-declared canonical.",
+          },
+          {
+            label: "Test AI crawlers with curl:",
+            text: "Run curl -i -A 'GPTBot/1.0' and curl -i -A 'ClaudeBot/1.0' against your key URLs and confirm HTTP/2 200.",
+          },
+          {
+            label: "Add real third-party backlinks:",
+            text: "Link your domain from GitHub, LinkedIn, and Dev.to/Hashnode posts. Backlinks tell Google (and AI Overview) that your site is real and trusted.",
+          },
+        ],
+        callout:
+          "Key takeaway: Great SEO is 80% removing friction — fast pages, clean HTML, valid sitemaps, zero firewall blocks on verified bots, and helpful writing people actually want to read.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Canonical URL:",
+            text: "The single official address you tell Google to index when a page can be reached at multiple URLs.",
+          },
+          {
+            label: "sitemap.xml:",
+            text: "An XML file listing every public page on your site so search engines can find and crawl them efficiently.",
+          },
+          {
+            label: "Core Web Vitals:",
+            text: "Google's speed and user-experience scores measuring load time (LCP), responsiveness (INP), and visual stability (CLS).",
+          },
+          {
+            label: "JSON-LD (Structured Data):",
+            text: "Machine-readable metadata embedded in a page that tells search engines what your site, article, or organization represents.",
+          },
+          {
+            label: "Backlink:",
+            text: "A link from another trusted website (like GitHub or LinkedIn) pointing to your domain.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "kubernetes-secrets-every-method-explained",
     title:
       "How to Store and Use Secrets Securely in Kubernetes (Every Method Explained)",
