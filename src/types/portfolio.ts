@@ -141,6 +141,7 @@ export interface ArticleSection {
   };
   images?: ArticleImage[];
   callout?: string;
+  links?: { label: string; href: string; note?: string }[];
 }
 
 export interface ExternalArticle {

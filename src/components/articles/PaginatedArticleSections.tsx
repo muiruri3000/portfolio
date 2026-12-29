@@ -88,6 +88,26 @@ export function PaginatedArticleSections({
           </div>
         )}
 
+        {section.links && section.links.length > 0 && (
+          <div className="flex flex-wrap gap-3 pt-1">
+            {section.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={
+                  link.href.startsWith("http")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                className="inline-flex items-center gap-2 rounded-full bg-[#0062d1] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0062d1]/85"
+              >
+                <span>{link.label}</span>
+              </a>
+            ))}
+          </div>
+        )}
+
         {section.images && section.images.length > 0 && (
           <div className="space-y-5 pt-2">
             {section.images.map((img) => (

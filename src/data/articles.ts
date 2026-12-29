@@ -119,6 +119,12 @@ export const articles: ExternalArticle[] = [
         ],
         callout:
           "Key takeaway: Great SEO is 80% removing friction — fast pages, clean HTML, valid sitemaps, zero firewall blocks on verified bots, and helpful writing people actually want to read.",
+        links: [
+          {
+            label: "Download my Website Speed, SEO & Security AI Skill (SKILL.md)",
+            href: "/docs/website-speed-seo-security-optimization-SKILL.md",
+          },
+        ],
       },
       {
         heading: "Glossary",
