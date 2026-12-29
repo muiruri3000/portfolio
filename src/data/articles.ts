@@ -697,6 +697,46 @@ export const articles: ExternalArticle[] = [
         ],
       },
       {
+        heading: "The Building Analogy: Control Plane & Worker Node",
+        paragraphs: [
+          "Think of Kubernetes (k3s on my VPS) like an organized apartment building where every website gets its own locked room (namespace). Inside the building's management office — the Control Plane — each component has one clear job:",
+        ],
+        bullets: [
+          {
+            label: "kube-apiserver (The Reception Desk):",
+            text: "The single front door for every request (kubectl, CI/CD, and internal components). Nothing gets changed without checking in here first.",
+          },
+          {
+            label: "etcd / SQLite (The Building Ledger):",
+            text: "The master filing cabinet that remembers every Deployment, Service, ConfigMap, and Secret. (Single-node k3s uses lightweight SQLite by default.)",
+          },
+          {
+            label: "kube-scheduler (The Leasing Manager):",
+            text: "Watches for new Pods waiting to move in and picks which Node has enough CPU and RAM to host them.",
+          },
+          {
+            label: "kube-controller-manager (The Maintenance Supervisor):",
+            text: "Constantly compares the blueprint (desired state) to reality. If a Pod crashes, it orders a replacement immediately.",
+          },
+          {
+            label: "kubelet (The Floor Caretaker):",
+            text: "Lives on each Node, takes orders from the Reception Desk, and runs your startup, readiness, and liveness health probes.",
+          },
+          {
+            label: "containerd (The Moving Crew):",
+            text: "Downloads container images from GHCR and actually starts and stops Linux containers on the Node (no Docker daemon needed).",
+          },
+          {
+            label: "kube-proxy (The Building Switchboard):",
+            text: "Keeps internal routing rules updated so Services (like ruirutitans-backend-svc) always connect to healthy Pods.",
+          },
+          {
+            label: "ServiceAccount & RBAC (Keycards & Access Rules):",
+            text: "Each Pod wears its own keycard (ServiceAccount), and RBAC lists exactly which doors that keycard is allowed to open.",
+          },
+        ],
+      },
+      {
         heading: "Glossary",
         bullets: [
           {
