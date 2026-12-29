@@ -7,6 +7,331 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "zero-trust-mcp-gateway-ruirutitans-rentflow-cleahub",
+    title:
+      "How I Built a Zero-Trust /api/mcp/ Gateway Inside Django (No Raw SQL Allowed)",
+    platform: "Engineering Note",
+    url: "/articles/zero-trust-mcp-gateway-ruirutitans-rentflow-cleahub/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "How I exposed live business data safely to both web AI assistants and Claude Desktop across Ruiru Titans, RentFlow, and CleaHub using a thin /api/mcp/ gateway that re-checks roles on every call and verifies every number in code.",
+    tags: ["MCP", "Agentic AI", "Django", "Zero Trust", "Security"],
+    sections: [
+      {
+        heading: "Why I Never Give an AI Direct Database Access",
+        paragraphs: [
+          "When I added AI assistants to Ruiru Titans, RentFlow, and CleaHub, the fastest shortcut would have been handing a language model raw SQL access. In production business apps, that shortcut creates two unacceptable risks: cross-tenant data leaks and confident-sounding wrong numbers.",
+          "Instead, I built a zero-trust /api/mcp/ gateway inside Django — think of it like a bank teller standing behind bulletproof glass instead of handing customers the vault key.",
+        ],
+        images: [
+          {
+            src: "/images/articles/zero-trust-mcp-gateway-architecture.png",
+            alt: "Architecture diagram showing a Web AI Assistant and Claude Desktop calling a Django /api/mcp/ gateway that runs a live DB role and tenant gate, executes approved named MCP tools with no raw SQL, checks numbers with a grounding verifier, queries tenant-scoped PostgreSQL/MySQL data, and logs an immutable AIExecutionLog.",
+            caption:
+              "My zero-trust MCP gateway: (1) staff or Claude Desktop call /api/mcp/; (2) live DB role and tenant checks run on every call; (3) approved named tools query strictly scoped database rows; and (4) code verifies every figure and writes an immutable AIExecutionLog.",
+          },
+        ],
+      },
+      {
+        heading: "How the Gateway Enforces Zero Trust",
+        bullets: [
+          {
+            label: "1. Live role and tenant check on every call:",
+            text: "I never trust a user role or tenant_id sent by the browser or guessed by the AI. Every MCP tool re-checks the actor's active role directly against the live database.",
+          },
+          {
+            label: "2. Named tools instead of raw SQL:",
+            text: "The model can only pick from a small allowlist of typed tools (like arrears summaries or fixture lookups). My server-side Django ORM scoping decides exactly which rows are allowed to leave the database.",
+          },
+          {
+            label: "3. Deterministic grounding check:",
+            text: "All totals, balances, and counts are computed in Python/SQL first, then verified against the AI's final reply so hallucinated numbers never reach the user.",
+          },
+        ],
+        callout:
+          "Practical rule: One in-process Django MCP layer powers both the web chat assistant and Claude Desktop without duplicating a single line of business logic.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "MCP (Model Context Protocol):",
+            text: "A standard way to connect AI assistants to specific, approved tools inside an app instead of open database access.",
+          },
+          {
+            label: "Zero Trust:",
+            text: "A security model where every single request is verified against live permissions, even if it comes from inside the same app.",
+          },
+          {
+            label: "Grounding Verifier:",
+            text: "Server-side code that checks the numbers in an AI's answer against real database results before showing them to the user.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "ai-observability-logging-costs-grounding-k3s",
+    title:
+      "Observability for Business AI: Logging Prompts, Costs, and Grounding Without Leaking PII",
+    platform: "Engineering Note",
+    url: "/articles/ai-observability-logging-costs-grounding-k3s/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "How I monitor production AI assistants on a single-VPS k3s stack: scrubbing PII before logging, recording immutable AIExecutionLog rows, exporting Prometheus cost and latency alerts, and running golden CI eval suites.",
+    tags: ["MCP", "AI Observability", "Prometheus", "Grafana", "OpenTelemetry"],
+    sections: [
+      {
+        heading: "Why Shipping AI Without Monitoring Is Flying Blind",
+        paragraphs: [
+          "With normal web endpoints, a 500 error tells you something broke. With AI assistants, the server can return HTTP 200 OK while quietly giving a wrong balance, leaking a phone number into logs, or burning through token budgets.",
+          "To keep my SaaS AI assistants trustworthy on a small k3s VPS, I built a lightweight observability pipeline that tracks cost, latency, and accuracy without storing sensitive customer data.",
+        ],
+        images: [
+          {
+            src: "/images/articles/ai-observability-pipeline-architecture.png",
+            alt: "Architecture diagram showing an AI/MCP request passing through a PII scrubber into PostgreSQL AIExecutionLog, OpenTelemetry traces, and Prometheus metrics, feeding Grafana email alerts and golden CI evaluation suites.",
+            caption:
+              "My AI observability pipeline: (1) every request passes through a PII scrubber; (2) clean metadata lands in AIExecutionLog; (3) Prometheus and Grafana track token cost, latency, and alerts; and (4) golden CI eval suites block regressions before deploy.",
+          },
+        ],
+      },
+      {
+        heading: "The Four Layers I Instrument",
+        bullets: [
+          {
+            label: "1. PII Scrubbing first:",
+            text: "Before any prompt metadata hits the database, a scrubber strips tokens, phone numbers, and emails so audit logs stay useful without becoming a privacy risk.",
+          },
+          {
+            label: "2. Immutable AIExecutionLog:",
+            text: "Every tool call records who asked, which tool ran, latency, token counts, and whether the grounding check passed or failed.",
+          },
+          {
+            label: "3. Prometheus + Grafana alerts:",
+            text: "Simple counters track cost spikes, slow tool calls, and grounding failures and send email alerts through Grafana SMTP.",
+          },
+          {
+            label: "4. Golden CI eval suite:",
+            text: "A small set of repeatable test questions runs in CI to catch prompt or tool regressions before code ever reaches k3s.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "PII (Personally Identifiable Information):",
+            text: "Private details such as phone numbers, email addresses, IDs, or tokens that should be stripped from logs.",
+          },
+          {
+            label: "OpenTelemetry:",
+            text: "An open standard for tracing how long each step of a request takes across services.",
+          },
+          {
+            label: "Golden Eval Suite:",
+            text: "A curated set of test questions with known correct answers used in CI to verify an AI assistant has not regressed.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "mpesa-kcb-webhooks-idempotency-double-entry",
+    title:
+      "Handling M-Pesa C2B & KCB Bank Till Webhooks Safely (Idempotency & Double-Entry Accounting)",
+    platform: "Engineering Note",
+    url: "/articles/mpesa-kcb-webhooks-idempotency-double-entry/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "How I prevent duplicate rent credits and silent balance drift in RentFlow and CleaHub using idempotent webhook checks and immutable double-entry ledger entries.",
+    tags: ["Multi-Tenant SaaS", "Payments", "M-Pesa", "Django", "Accounting"],
+    sections: [
+      {
+        heading: "Why Payment Webhooks Cannot Be Trusted Only Once",
+        paragraphs: [
+          "Mobile money and bank networks retry callbacks whenever a timeout or blip happens. If your webhook blindly adds the payment amount to a user's balance column, a single retried M-Pesa callback can credit the same customer twice.",
+          "Across RentFlow and CleaHub, I treat every M-Pesa C2B and KCB Bank Till webhook as potentially duplicated and record every shilling using double-entry accounting.",
+        ],
+        images: [
+          {
+            src: "/images/articles/mpesa-idempotent-double-entry-architecture.png",
+            alt: "Architecture diagram showing M-Pesa C2B and KCB Bank Till webhooks hitting an idempotent Django handler with a UNIQUE transaction reference check that ignores duplicates with HTTP 200 OK and posts balanced debit/credit rows to an immutable ledger.",
+            caption:
+              "Safe payment reconciliation: (1) M-Pesa or KCB sends a webhook; (2) a UNIQUE tx_ref index catches retries and returns 200 OK; (3) new payments post balanced debit/credit entries inside one DB transaction; and (4) balances are computed from the immutable ledger.",
+          },
+        ],
+      },
+      {
+        heading: "Two Rules That Protect Real Money",
+        bullets: [
+          {
+            label: "1. Enforce idempotency in the database:",
+            text: "Every provider transaction reference has a UNIQUE constraint in PostgreSQL. If the same receipt arrives twice, my handler ignores the duplicate and returns HTTP 200 OK so the provider stops retrying.",
+          },
+          {
+            label: "2. Never overwrite a balance column:",
+            text: "Instead, every payment writes balanced, immutable debit and credit rows inside a single atomic database transaction. A customer's balance is always the sum of verified ledger entries.",
+          },
+        ],
+        callout:
+          "Key takeaway: If your financial math can be replayed from an immutable ledger, you can always prove where every shilling came from.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Idempotency:",
+            text: "Designing an action so running it twice produces the exact same result as running it once (preventing double-charging or double-crediting).",
+          },
+          {
+            label: "Webhook:",
+            text: "An automatic HTTP callback sent by a payment provider (like M-Pesa or KCB) to notify your server that money arrived.",
+          },
+          {
+            label: "Double-Entry Accounting:",
+            text: "A bookkeeping rule where every transaction records both where money came from (credit) and where it went (debit) so totals always balance.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "k3s-least-privilege-rbac-serviceaccounts-secret-cleanup",
+    title:
+      "Adding Least-Privilege RBAC & ServiceAccounts to a Single-VPS k3s Cluster",
+    platform: "Engineering Note",
+    url: "/articles/k3s-least-privilege-rbac-serviceaccounts-secret-cleanup/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "How I hardened my portfolio namespace on k3s with a dedicated ServiceAccount, disabled API token automounting, single-secret Role scoping, and clean .gitignore secret hygiene.",
+    tags: ["Multi-Tenant SaaS", "Kubernetes", "k3s", "RBAC", "Security"],
+    sections: [
+      {
+        heading: "Why Default Kubernetes Permissions Are Too Broad",
+        paragraphs: [
+          "By default, Kubernetes assigns every Pod the namespace's default ServiceAccount and mounts an API token inside the container — even when a web app has zero reason to call the Kubernetes API.",
+          "While hardening my k3s cluster, I locked down my portfolio namespace with a dedicated ServiceAccount, least-privilege RBAC, and strict Git hygiene so secrets never leak into version control.",
+        ],
+        images: [
+          {
+            src: "/images/articles/k3s-rbac-serviceaccount-architecture.png",
+            alt: "Architecture diagram showing .gitignore blocking secret keys and SQLite files, kubectl creating rotated secrets, the portfolio Pod running with the portfolio-app ServiceAccount (automountServiceAccountToken: false), and a Role/RoleBinding granting get only on portfolio-secrets.",
+            caption:
+              "Least-privilege k3s access: (1) secrets are created via kubectl and blocked from Git by .gitignore; (2) the Pod runs as portfolio-app with automountServiceAccountToken: false; (3) Role & RoleBinding scope access strictly to portfolio-secrets; and (4) unrelated secrets remain unreachable.",
+          },
+        ],
+      },
+      {
+        heading: "The Three Small YAML Changes That Matter Most",
+        bullets: [
+          {
+            label: "1. Dedicated ServiceAccount with token automount off:",
+            text: "Setting automountServiceAccountToken: false on both the ServiceAccount and Deployment removes unnecessary API credentials from the running container.",
+          },
+          {
+            label: "2. Scope RBAC to a single secret name:",
+            text: "Using resourceNames: ['portfolio-secrets'] with verbs: ['get'] ensures the Role cannot list or read any other Secret in the namespace.",
+          },
+          {
+            label: "3. Keep local runtime files out of Git:",
+            text: "Adding __pycache__/, *.pyc, backend/data/.django_secret_key, and backend/data/cms.sqlite3 to .gitignore — and rotating any secret that ever touches commit history — closes the easiest leak path.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "RBAC (Role-Based Access Control):",
+            text: "Kubernetes' permission system that controls which users or Pods can read, create, or delete specific resources.",
+          },
+          {
+            label: "ServiceAccount:",
+            text: "A non-human identity assigned to a Pod instead of a human user account.",
+          },
+          {
+            label: "Least Privilege:",
+            text: "A security rule that gives every user and app only the minimum permissions required to do its job.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tuning-prometheus-grafana-5gb-k3s-vps",
+    title:
+      "Tuning Prometheus & Grafana on a 5.3 GiB VPS (Cutting Bandwidth 36% & Disk Reads 22%)",
+    platform: "Engineering Note",
+    url: "/articles/tuning-prometheus-grafana-5gb-k3s-vps/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "Real before-and-after Grafana numbers from my 5.3 GiB single-VPS k3s cluster: how lowering Prometheus retention from 15d to 7d and slowing scrape intervals from 30s to 60s immediately freed CPU, RAM, bandwidth, and disk I/O.",
+    tags: ["Kubernetes", "k3s", "Prometheus", "Grafana", "Cost Optimization"],
+    sections: [
+      {
+        heading: "When Monitoring Uses More Server Than Your Apps",
+        paragraphs: [
+          "On my 5.3 GiB, 2 vCPU k3s VPS hosting muiruri.top and ruirutitans.com, the live websites barely touched the server (80 MiB for portfolio, 451 MiB for ruirutitans). Meanwhile, the monitoring namespace was consuming 1.14 GiB of RAM, ~90% of cluster CPU, and 1.10 Gb/s of disk reads.",
+          "With 1.2 GiB of swap already in use, tuning Prometheus wasn't optional — it was the easiest way to make room for new apps without paying for a bigger VPS.",
+        ],
+        images: [
+          {
+            src: "/images/articles/prometheus-tuning-5gb-vps-architecture.png",
+            alt: "Before and after diagram showing heavy default Prometheus settings (15d/5GB retention, 30s scrape, 10s Grafana refresh causing 1.10 Gb/s disk reads) tuned down to 7d/3GB retention, 60s scrape intervals, and 1m Grafana refresh, achieving 36% lower receive bandwidth and 22% lower disk reads.",
+            caption:
+              "Tuning my 5.3 GiB VPS: (1) moved from 15d/30s defaults to 7d/60s; (2) halved scrape, probe, and evaluation intervals; (3) slowed Grafana auto-refresh from 10s to 1m; and (4) measured -36% receive bandwidth and -22% disk reads right away.",
+          },
+        ],
+      },
+      {
+        heading: "The Exact Changes & Real Before/After Numbers",
+        bullets: [
+          {
+            label: "Retention 15d / 5GB → 7d / 3GB:",
+            text: "Keeps a full week of troubleshooting history while shrinking disk pressure on the VPS.",
+          },
+          {
+            label: "Scrape, probes & evaluation 30s → 60s:",
+            text: "Cuts metric ingestion and alert evaluation work in half across values-kube-prometheus-stack.yaml, probes.yaml, and traefik-servicemonitor.yaml.",
+          },
+          {
+            label: "Grafana auto-refresh 10s → 1m:",
+            text: "Stopped my open browser tab from hammering Prometheus with heavy cluster PromQL queries every 10 seconds.",
+          },
+          {
+            label: "Measured result:",
+            text: "CPU dropped 73.1% → 65.1%, RAM dropped 76.7% → 70.5%, monitoring receive bandwidth fell 1.20 Mb/s → 763 kb/s (-36%), and disk reads fell 1.10 Gb/s → 857 Mb/s (-22%).",
+          },
+        ],
+        callout:
+          "Bonus check: Always verify the live cluster with kubectl get prometheus -n monitoring — Git changes alone do not reload Prometheus unless Argo CD or Helm applies them.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Retention:",
+            text: "How long Prometheus keeps historical metrics on disk before deleting older data.",
+          },
+          {
+            label: "Scrape Interval:",
+            text: "How often Prometheus collects fresh metrics from your apps and cluster.",
+          },
+          {
+            label: "IOPS:",
+            text: "Input/Output Operations Per Second — how many disk read or write requests happen each second.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "fixing-cloudflare-403-googlebot-ai-crawlers-k3s",
     title:
       "Why Google & AI Crawlers Got 403 on Cloudflare (And How to Prove They Work)",
