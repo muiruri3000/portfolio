@@ -7,6 +7,123 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "kubernetes-secrets-every-method-explained",
+    title:
+      "How to Store and Use Secrets Securely in Kubernetes (Every Method Explained)",
+    platform: "Engineering Note",
+    url: "/articles/kubernetes-secrets-every-method-explained/",
+    publishedDate: "Dec 2026",
+    readTime: "6 min read",
+    summary:
+      "A plain-language, step-by-step comparison of every major way to manage passwords, API keys, and TLS certificates in Kubernetes and k3s — from native Secrets and Sealed Secrets to External Secrets Operator, Secrets Store CSI Driver, and zero-trust RBAC.",
+    tags: ["Kubernetes", "k3s", "Security", "RBAC", "Secrets", "DevOps"],
+    sections: [
+      {
+        heading: "Why Kubernetes Secrets Need Special Care",
+        paragraphs: [
+          "A plain Kubernetes Secret is only base64-encoded by default — not encrypted. Base64 is just a reversible text encoding, like writing a password in Morse code. Anyone with permission to run kubectl get secret can decode it in one second.",
+          "Think of secrets like house keys: never tape them to the front door (Git), limit who holds a copy (RBAC), and lock the key cabinet (encryption at rest or an external vault).",
+        ],
+        images: [
+          {
+            src: "/images/articles/kubernetes-secrets-methods-architecture.png",
+            alt: "Architecture diagram comparing five Kubernetes secret delivery methods flowing into an app namespace protected by a ServiceAccount and RBAC: kubectl native Secrets, Sealed Secrets/SOPS encrypted in Git, External Secrets Operator syncing from AWS Secrets Manager/Vault, and Secrets Store CSI Driver mounting directly into memory.",
+            caption:
+              "Every way secrets enter a Kubernetes Pod: (1) native K8s Secret created via kubectl; (2) Sealed Secrets / SOPS encrypted safely in Git; (3) External Secrets Operator syncing from an external vault; (4) Secrets Store CSI Driver mounting straight into RAM with zero K8s Secret stored; and (5) ServiceAccount + RBAC enforcing least-privilege access.",
+          },
+        ],
+      },
+      {
+        heading: "Method 1: Native Kubernetes Secrets (+ Encryption at Rest)",
+        paragraphs: [
+          "The simplest option for a small single-VPS k3s cluster: create the Secret directly on the cluster with kubectl (never committed to Git). I use this pattern for ruirutitans-secrets, ruirutitans-tls-cert, and portfolio-secrets.",
+          "To harden native Secrets, enable encryption at rest on k3s (--secrets-encryption) so values stored in SQLite or etcd are scrambled on disk, and lock down read access with RBAC.",
+        ],
+        callout:
+          "Best for: solo developers, small k3s clusters, and fast setups where you strictly keep secrets out of Git and restrict cluster users.",
+      },
+      {
+        heading: "Method 2: Injecting Into Pods (envFrom vs. Mounted Files)",
+        bullets: [
+          {
+            label: "Environment variables (envFrom / secretKeyRef):",
+            text: "Easy to use in Django or Next.js (like DB_PASSWORD or SECRET_KEY). Trade-off: changing a secret requires restarting the Pod, and misconfigured crash dumps can sometimes print env vars.",
+          },
+          {
+            label: "Mounted Secret volume (files):",
+            text: "Best for TLS certificates, SSH keys, or JSON credentials. Kubernetes mounts them as in-memory files, and updates propagate automatically without always restarting the container.",
+          },
+        ],
+      },
+      {
+        heading: "Method 3: Sealed Secrets & SOPS (Encrypted in Git for GitOps)",
+        paragraphs: [
+          "With Argo CD GitOps, everything lives in Git — except raw secrets. Sealed Secrets (Bitnami) and Mozilla SOPS solve this by encrypting your secret files before you commit them.",
+          "Only the cluster's controller (or your KMS key) can decrypt the file back into a Kubernetes Secret. That means your Git repository stays 100% safe to store and review, even for pull requests.",
+        ],
+        callout:
+          "Best for: GitOps teams using Argo CD or Flux who want version-controlled secrets without running an external vault service.",
+      },
+      {
+        heading: "Method 4 & 5: External Vaults (ESO vs. Secrets Store CSI Driver)",
+        bullets: [
+          {
+            label: "External Secrets Operator (ESO):",
+            text: "Connects Kubernetes to AWS Secrets Manager, HashiCorp Vault, Azure Key Vault, or Infisical and automatically syncs values into Kubernetes Secrets. Easy for apps to consume, though a Secret object still exists inside the cluster — so pair it with strict RBAC.",
+          },
+          {
+            label: "Secrets Store CSI Driver:",
+            text: "Mounts secrets directly from your external vault into the Pod's RAM as temporary files when the Pod starts. No Kubernetes Secret object is ever written to etcd or SQLite, so other cluster users cannot list or read it with kubectl get secret.",
+          },
+        ],
+        callout:
+          "Best for: multi-developer teams, strict compliance, and zero-trust setups where secrets must never live inside Kubernetes at all.",
+      },
+      {
+        heading: "Three Guardrails I Always Apply (Plus Glossary)",
+        bullets: [
+          {
+            label: "1. Dedicated ServiceAccount + RBAC:",
+            text: "Turn off automountServiceAccountToken when an app does not call the Kubernetes API, and scope Roles with resourceNames to only the exact Secret that app needs.",
+          },
+          {
+            label: "2. .gitignore Hygiene:",
+            text: "Block *.pem, .env*, *.sqlite3, and local key files from ever entering Git. If a key ever slips into a commit, rotate it immediately — deleting it in a later commit does not erase history.",
+          },
+          {
+            label: "3. Regular Rotation:",
+            text: "Treat secrets as temporary. Short-lived tokens and automated rotation limit the blast radius if anything is ever exposed.",
+          },
+        ],
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Base64:",
+            text: "A reversible text encoding (not encryption) used by default in Kubernetes Secrets.",
+          },
+          {
+            label: "Encryption at Rest:",
+            text: "Scrambling data saved on disk (in etcd or SQLite) so raw file access cannot reveal secret values.",
+          },
+          {
+            label: "External Secrets Operator (ESO):",
+            text: "A Kubernetes add-on that pulls secrets from an external vault and keeps matching Kubernetes Secrets synced.",
+          },
+          {
+            label: "Secrets Store CSI Driver:",
+            text: "A plugin that mounts secrets from an external vault straight into a Pod's memory without creating a Kubernetes Secret object.",
+          },
+          {
+            label: "Sealed Secrets / SOPS:",
+            text: "Tools that encrypt secret YAML files so they can be safely committed to Git for GitOps workflows.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "zero-trust-mcp-gateway-ruirutitans-rentflow-cleahub",
     title:
       "How I Built a Zero-Trust /api/mcp/ Gateway Inside Django (No Raw SQL Allowed)",
