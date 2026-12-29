@@ -36,14 +36,14 @@ export const articles: ExternalArticle[] = [
             src: "/images/articles/cloudflare-googlebot-ai-crawler-fix.png",
             alt: "Architecture diagram showing Googlebot (192.178.4.133-135), AI agents (GPTBot and ClaudeBot), and regular browsers passing through Cloudflare Edge security checks (cf.client.bot Skip rule, Managed Rules / AI Block, Security Events, and Full Strict TLS) to a single k3s VPS serving sitemap.xml, llms.txt, ard.json, and robots.txt.",
             caption:
-              "How we diagnosed and fixed both 403 blocks: (1) a custom WAF rule (cf.client.bot -> Skip Managed rules) lets verified Googlebot through; (2) turning off 'Block AI training crawlers' stopped 403s on ClaudeBot; (3) Security -> Events pinpointed both exact rule names; and (4) live curl tests + Search Console confirmed HTTP 200 across both domains.",
+              "How I diagnosed and fixed both 403 blocks: (1) a custom WAF rule (cf.client.bot -> Skip Managed rules) lets verified Googlebot through; (2) turning off 'Block AI training crawlers' stopped 403s on ClaudeBot; (3) Security -> Events pinpointed both exact rule names; and (4) live curl tests + Search Console confirmed HTTP 200 across both domains.",
           },
         ],
       },
       {
         heading: "What Cloudflare Security Events Revealed",
         paragraphs: [
-          "Opening Cloudflare → Security → Events gave us the smoking gun in seconds. Real Googlebot IPs (192.178.4.133, 192.178.4.134, and 192.178.4.135) were being blocked with HTTP 403 — not by Bot Fight Mode, and not by our k3s server — but by two default Cloudflare rules:",
+          "Opening Cloudflare → Security → Events gave me the smoking gun in seconds. Real Googlebot IPs (192.178.4.133, 192.178.4.134, and 192.178.4.135) were being blocked with HTTP 403 — not by Bot Fight Mode, and not by my k3s server — but by two default Cloudflare rules:",
         ],
         bullets: [
           {
@@ -77,7 +77,7 @@ export const articles: ExternalArticle[] = [
           },
           {
             label: "Check VPS headroom in Grafana:",
-            text: "When hosting multiple sites on one small VPS, keep an eye on Prometheus retention and scrape intervals (we tuned ours from 15d/30s to 7d/60s, dropping monitoring receive bandwidth by ~36% and disk reads by ~22%).",
+            text: "When hosting multiple sites on one small VPS, keep an eye on Prometheus retention and scrape intervals (I tuned mine from 15d/30s to 7d/60s, dropping monitoring receive bandwidth by ~36% and disk reads by ~22%).",
           },
         ],
         callout:
@@ -639,7 +639,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "4 min read",
     summary:
-      "How I added free Google Sign-In to my portfolio admin panel on Next.js, PostgreSQL, and k3s — written in plain English, including the four real bugs we hit after going live and the Cloudflare setting that broke strict browser security.",
+      "How I added free Google Sign-In to my portfolio admin panel on Next.js, PostgreSQL, and k3s — written in plain English, including the four real bugs I hit after going live and the Cloudflare setting that broke strict browser security.",
     tags: [
       "OAuth 2.0",
       "Next.js",
@@ -689,9 +689,9 @@ export const articles: ExternalArticle[] = [
         ],
       },
       {
-        heading: "Four Real Bugs We Hit After Going Live",
+        heading: "Four Real Bugs I Hit After Going Live",
         paragraphs: [
-          "Everything worked smoothly on my laptop. The moment we pushed to my live Kubernetes server behind Cloudflare, four practical problems appeared:",
+          "Everything worked smoothly on my laptop. The moment I pushed to my live Kubernetes server behind Cloudflare, four practical problems appeared:",
         ],
         bullets: [
           {
@@ -1314,7 +1314,7 @@ export const articles: ExternalArticle[] = [
       {
         heading: "Bonus Fix: Stopping Random Cloudflare 521 Errors",
         paragraphs: [
-          "Right after the database connected, we noticed occasional Cloudflare 521 ('web server down') errors. Checking the logs showed Traefik — the traffic router in front of every site — had restarted 71 times in 22 hours.",
+          "Right after the database connected, I noticed occasional Cloudflare 521 ('web server down') errors. Checking the logs showed Traefik — the traffic router in front of every site — had restarted 71 times in 22 hours.",
           "The server only had 511 MiB of emergency memory (swap) and it was 96% full. Every tiny 2–3 second pause tripped Traefik's strict 2-second health check, causing Kubernetes to kill and restart it.",
         ],
         bullets: [
@@ -1370,7 +1370,7 @@ export const articles: ExternalArticle[] = [
     publishedDate: "Dec 2026",
     readTime: "2 min read",
     summary:
-      "How running a single npm ci command directly on a small live server maxed out its memory, briefly knocked every site offline, and how we recovered in 30 seconds.",
+      "How running a single npm ci command directly on a small live server maxed out its memory, briefly knocked every site offline, and how I recovered in 30 seconds.",
     tags: ["Kubernetes (k3s)", "Traefik", "Postmortem", "Linux Ops", "DevOps"],
     sections: [
       {
