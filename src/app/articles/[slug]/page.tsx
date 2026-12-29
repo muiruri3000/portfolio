@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { CopyLinkButton } from "@/components/articles/CopyLinkButton";
 import { PaginatedArticleSections } from "@/components/articles/PaginatedArticleSections";
 import { articles as defaultArticles } from "@/data/articles";
 import { getArticlesData, getProfileData } from "@/lib/content";
@@ -128,6 +129,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const articleJsonLd = buildTechArticleJsonLd(article, profile.fullName);
   const relatedArticles = getRelatedArticles(article, allArticles, 4);
+  const canonicalUrl = `${getSiteUrl()}/articles/${article.id}/`;
 
   return (
     <div className="bg-background py-14">
@@ -164,6 +166,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <span>{article.readTime}</span>
               </span>
             )}
+            <span className="ml-auto">
+              <CopyLinkButton url={canonicalUrl} />
+            </span>
           </div>
 
           <h1 className="font-display text-2xl font-bold leading-tight text-heading sm:text-3xl">
