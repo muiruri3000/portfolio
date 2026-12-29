@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Calendar, Clock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SectionHeader } from "@/components/common/SectionHeader";
-import { Badge } from "@/components/ui/badge";
+import { CategorizedArticlesGrid } from "@/components/articles/CategorizedArticlesGrid";
 import { getArticlesData } from "@/lib/content";
 import { getRequestNonce } from "@/lib/nonce";
 import { safeJsonLdStringify } from "@/lib/seo-schema";
-import { getSiteUrl, withTrailingSlash } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -96,97 +96,7 @@ export default async function ArticlesIndexPage() {
           description="Hands-on architecture breakdowns, Kubernetes (k3s) debugging reports, and AWS deployment trade-offs documented from operating real production workloads."
         />
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => {
-            const isInternal = article.url.startsWith("/");
-            const targetHref = isInternal
-              ? withTrailingSlash(article.url)
-              : article.url;
-
-            return (
-              <article
-                key={article.id}
-                className="group flex h-full flex-col justify-between rounded-[14px] border-b-[4px] border-white bg-white p-6 shadow-devfolio transition-all duration-300 hover:-translate-y-1 hover:border-[#0062d1] hover:shadow-devfolio-card"
-              >
-                <div className="space-y-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full border border-[#0062d1]/25 bg-[#0062d1]/10 px-2.5 py-0.5 text-xs font-semibold text-[#0062d1]">
-                      {article.platform}
-                    </span>
-                    <div className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{article.publishedDate}</span>
-                      </span>
-                      {article.readTime && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{article.readTime}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <h2 className="font-display text-lg font-bold leading-snug text-heading transition-colors group-hover:text-[#0062d1]">
-                    {isInternal ? (
-                      <Link href={targetHref}>{article.title}</Link>
-                    ) : (
-                      <a
-                        href={targetHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {article.title}
-                      </a>
-                    )}
-                  </h2>
-
-                  {article.summary && (
-                    <p className="text-sm leading-relaxed text-foreground">
-                      {article.summary}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-5 space-y-3 border-t border-border/70 pt-4">
-                  {article.tags && article.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {article.tags.map((tag) => (
-                        <Badge
-                          key={tag}
-                          variant="outline"
-                          className="font-mono text-[11px]"
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-
-                  {isInternal ? (
-                    <Link
-                      href={targetHref}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0062d1] hover:underline"
-                    >
-                      <span>Read full article</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  ) : (
-                    <a
-                      href={targetHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0062d1] hover:underline"
-                    >
-                      <span>Read on {article.platform}</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <CategorizedArticlesGrid articles={articles} />
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-white p-6 shadow-devfolio">
           <div className="space-y-1">
