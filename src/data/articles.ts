@@ -151,6 +151,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Need help getting your site to rank on Google and show up cleanly for AI crawlers? I offer fixed-scope technical SEO, sitemap, Core Web Vitals, and Cloudflare audits.",
+        links: [
+          {
+            label: "Book an SEO & Cloudflare Audit",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -268,6 +279,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Worried about exposed API keys or messy secret management in Kubernetes? I can help you harden k3s or EKS with encrypted Secrets, RBAC, or external vault integration.",
+        links: [
+          {
+            label: "Discuss Kubernetes Security",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -333,6 +355,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Want to connect an AI assistant to your live business database without risking leaked data or wrong numbers? I build governed, zero-trust MCP gateways over Django and PostgreSQL.",
+        links: [
+          {
+            label: "Build a Safe AI / MCP Assistant",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -400,6 +433,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Running AI features in production without cost alerts or accuracy checks? I set up PII-safe audit logging, Prometheus/Grafana dashboards, and CI evaluation suites.",
+        links: [
+          {
+            label: "Add AI Observability to Your App",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -461,6 +505,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Building or fixing M-Pesa C2B or bank till reconciliation in your business app? I help teams implement idempotent webhooks and clean double-entry accounting ledgers.",
+        links: [
+          {
+            label: "Get Help With Payment Integration",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -524,6 +579,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Need to lock down cluster permissions, ServiceAccounts, and Git secret hygiene on your k3s VPS? I can review your manifests and implement least-privilege RBAC.",
+        links: [
+          {
+            label: "Harden Your k3s Cluster",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -593,6 +659,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Is monitoring eating too much CPU, RAM, or disk on your small VPS? I tune Prometheus, Grafana, and Kubernetes resource limits so your apps stay fast on modest hardware.",
+        links: [
+          {
+            label: "Optimize Your Monitoring Stack",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -697,6 +774,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Getting 403 errors in Google Search Console or seeing AI crawlers blocked behind Cloudflare? I can trace the exact WAF rule and verify access with live tests.",
+        links: [
+          {
+            label: "Fix Cloudflare 403 & Crawler Blocks",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -801,6 +889,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Tired of paying separate yearly shared-hosting renewals for every site? I help founders migrate multiple apps onto one isolated k3s VPS with Cloudflare Free and HTTPS.",
+        links: [
+          {
+            label: "Migrate to a Single k3s VPS",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -904,6 +1003,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Want help containerizing your app, setting up isolated namespaces, or deploying reliably on k3s with Argo CD? I am happy to help you design or ship it.",
+        links: [
+          {
+            label: "Plan Your k3s Deployment",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -994,6 +1104,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Already have a working Django, React, or PostgreSQL app and want safe AI answers on top of it? I bolt on governed MCP tool layers without rebuilding your system.",
+        links: [
+          {
+            label: "Add AI to Your Existing App",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1088,6 +1209,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Launching a SaaS product that serves multiple businesses from one database? I design strict multi-tenant Django and React systems with server-side isolation and RBAC.",
+        links: [
+          {
+            label: "Architect Your Multi-Tenant SaaS",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1257,6 +1389,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Want practical, engineer-led SEO without fluff? I audit crawlability, page speed, structured data, and internal linking so your best pages can rank cleanly.",
+        links: [
+          {
+            label: "Request an SEO Review",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1399,6 +1542,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Stuck with Google OAuth redirects, strict CSP headers, or Next.js container bugs behind Cloudflare? I can help debug and harden your login flow end to end.",
+        links: [
+          {
+            label: "Fix Your OAuth & Next.js Auth",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1545,6 +1699,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Dealing with 503 errors, ImagePullBackOff, or flaky GitOps rollouts on k3s? I can troubleshoot your registry pulls, probes, and Argo CD auto-sync pipeline.",
+        links: [
+          {
+            label: "Troubleshoot Your k3s Rollouts",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1699,6 +1864,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Want your website ready for both Google Search and AI browsing agents? I implement clean Schema.org JSON-LD, llms.txt, ARD manifests, and technical SEO checks.",
+        links: [
+          {
+            label: "Upgrade Technical SEO & AI Discovery",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1874,6 +2050,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Curious how your site scores on Performance, Accessibility, SEO, and Agentic Browsing? I run end-to-end audits and fix the bottlenecks directly in code.",
+        links: [
+          {
+            label: "Book an Agentic Readiness Audit",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -1988,6 +2175,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Seeing mysterious ENOTFOUND or DNS timeouts inside Alpine containers on k3s? I help diagnose and fix cluster networking, CoreDNS, and ndots issues fast.",
+        links: [
+          {
+            label: "Debug k3s Networking & DNS",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -2063,6 +2261,17 @@ export const articles: ExternalArticle[] = [
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Had a deployment or build crash your production VPS? I set up clean GitHub Actions to GHCR to Argo CD pipelines so heavy builds never touch your live server.",
+        links: [
+          {
+            label: "Set Up Zero-Downtime CI/CD",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
   {
@@ -2225,6 +2434,17 @@ export default nextConfig;`,
           },
         ],
       },
+      {
+        heading: "Work With Me",
+        callout: "Weighing AWS Amplify against a self-hosted k3s VPS — or want to run both from one repo? I help teams pick and configure the most cost-effective Next.js setup.",
+        links: [
+          {
+            label: "Compare AWS vs. k3s Hosting",
+            href: "/contact/",
+          },
+        ],
+      },
+
     ],
   },
 ];
