@@ -113,17 +113,33 @@ export function PaginatedArticleSections({
             {section.images.map((img) => (
               <figure
                 key={img.src}
-                className="overflow-hidden rounded-xl border border-border bg-slate-50 shadow-sm"
+                className="overflow-hidden rounded-xl border border-border bg-white shadow-sm"
               >
-                <SmartImage
-                  src={img.src}
-                  alt={img.alt}
-                  className="w-full h-auto block"
-                  loading="lazy"
-                />
+                <a
+                  href={img.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open full-size diagram"
+                  className="block cursor-zoom-in"
+                >
+                  <SmartImage
+                    src={img.src}
+                    alt={img.alt}
+                    className="w-full h-auto block"
+                    loading="lazy"
+                  />
+                </a>
                 {img.caption && (
-                  <figcaption className="border-t border-border bg-white px-4 py-2.5 text-xs text-muted-foreground">
-                    {img.caption}
+                  <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-white px-4 py-2.5 text-xs text-muted-foreground">
+                    <span>{img.caption}</span>
+                    <a
+                      href={img.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 font-medium text-[#0062d1] hover:underline"
+                    >
+                      Open full size ↗
+                    </a>
                   </figcaption>
                 )}
               </figure>
