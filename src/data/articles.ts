@@ -7,6 +7,82 @@ import type { ExternalArticle } from "@/types/portfolio";
  */
 export const articles: ExternalArticle[] = [
   {
+    id: "rentflow-ai-reconciliation-real-business-proof",
+    title:
+      "Real Business Proof: How One AI Question Solved a Confusing KES 4,100 Rent Balance",
+    platform: "Engineering Note",
+    url: "/articles/rentflow-ai-reconciliation-real-business-proof/",
+    publishedDate: "Dec 2026",
+    readTime: "4 min read",
+    summary:
+      "An anonymized real-world case study from RentFlow (telmacsolutions.co.ke): I asked an AI assistant why a tenant showed a 4,100 balance in production, and within minutes it proved the tenant actually had a KES 4,100 credit — while uncovering two subtle ledger display bugs.",
+    tags: ["MCP", "Agentic AI", "Django", "Accounting", "Multi-Tenant SaaS"],
+    sections: [
+      {
+        heading: "The Real Question Every Landlord Runs Into",
+        paragraphs: [
+          "Managing real properties means messy edge cases: a tenant gives notice to move out, their security deposit gets applied toward rent, and then another bank payment arrives unexpectedly. On RentFlow (telmacsolutions.co.ke), a tenant suddenly showed a confusing 4,100 balance.",
+          "Instead of digging through spreadsheets for an hour, I asked my AI assistant one plain-English question: why does this tenant have a balance of 4,100 in production? (All names, unit numbers, and bank receipt references below are anonymized.)",
+        ],
+        images: [
+          {
+            src: "/images/articles/rentflow-ai-reconciliation-case-study.png",
+            alt: "Diagram showing a landlord asking why a tenant has a 4,100 balance, the RentFlow AI investigator inspecting invoices (18,610 billed), payments (18,210 paid), deposit credits (-4,500 applied to November), and two UI display quirks, confirming a true KES -4,100 credit with clear next steps to refund or apply to January rent.",
+            caption:
+              "Live anonymized case study from RentFlow: (1) I asked a plain-English question; (2) the AI checked billed invoices (18,610), cash payments (18,210), and deposit credit (-4,500); (3) proved the true balance was a KES -4,100 credit and spotted two hidden UI mismatches; and (4) gave clear refund vs. apply-to-rent next steps.",
+          },
+        ],
+      },
+      {
+        heading: "What the AI Found in Minutes",
+        bullets: [
+          {
+            label: "Not a debt — a KES -4,100 credit:",
+            text: "Total charges billed were KES 18,610, cash paid via KCB was KES 18,210, and the security deposit applied toward November rent was KES 4,500. Net balance: 18,610 - 18,210 - 4,500 = KES -4,100 (overpaid in the tenant's favor).",
+          },
+          {
+            label: "Why the balance floated:",
+            text: "Because the tenant had an approved move-out notice, I applied the KES 4,500 deposit to cover November's rent (leaving KES 400 in utilities). December's bill (KES 4,710) was paid early, and then a second KES 4,500 bank payment arrived — absorbing the KES 400 and leaving KES 4,100 as an unspent credit.",
+          },
+          {
+            label: "Bonus catch — two hidden UI quirks:",
+            text: "While tracing the statement, the AI flagged that the Tenant Ledger tab omitted credit adjustments (showing +400 instead of -4,100), and an earlier October receipt sat marked Unallocated, causing newer payments to match older invoices.",
+          },
+        ],
+        callout:
+          "Practical decision: Because the AI verified every shilling against the live statement and checked the move-out notice, I immediately had two clear options — refund KES 4,100 on exit (after final utilities), or apply it to January rent if the tenant stayed.",
+      },
+      {
+        heading: "Glossary",
+        bullets: [
+          {
+            label: "Credit (Negative Balance):",
+            text: "Money owed back to the tenant because payments and applied credits exceed total billed charges.",
+          },
+          {
+            label: "Unallocated Receipt:",
+            text: "A recorded payment that has not yet been linked to a specific monthly invoice.",
+          },
+          {
+            label: "Double-Entry Reconciliation:",
+            text: "Checking every invoice, cash payment, reversal, and deposit credit together so totals always match real money.",
+          },
+        ],
+      },
+      {
+        heading: "Work With Me",
+        callout:
+          "Want AI assistants that actually help resolve real operational and accounting questions inside your business software? I build production Django + React SaaS systems with governed AI reconciliation and audit trails.",
+        links: [
+          {
+            label: "Build a Safe Business AI Assistant",
+            href: "/contact/",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "seo-optimization-step-by-step-guide",
     title:
       "SEO Optimization Step by Step: How I Ranked muiruri.top on Page 1 & ruirutitans.com #1",
