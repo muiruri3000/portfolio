@@ -8,12 +8,14 @@ import { withTrailingSlash } from "@/lib/utils";
 import type { ExternalArticle } from "@/types/portfolio";
 
 type ArticleCategory =
+  | "Business & Case Studies"
   | "Kubernetes & Cloud Ops"
   | "SEO, Cloudflare & AI Discovery"
   | "AI & MCP Engineering"
   | "Security & Multi-Tenant SaaS";
 
 const CATEGORY_ORDER: ArticleCategory[] = [
+  "Business & Case Studies",
   "Kubernetes & Cloud Ops",
   "SEO, Cloudflare & AI Discovery",
   "AI & MCP Engineering",
@@ -23,6 +25,16 @@ const CATEGORY_ORDER: ArticleCategory[] = [
 function classifyArticle(article: ExternalArticle): ArticleCategory {
   const tags = (article.tags ?? []).map((t) => t.toLowerCase());
   const text = `${article.id} ${article.title}`.toLowerCase();
+
+  if (
+    tags.includes("business proof") ||
+    tags.includes("case study") ||
+    tags.includes("business") ||
+    text.includes("business-proof") ||
+    text.includes("business proof")
+  ) {
+    return "Business & Case Studies";
+  }
 
   if (
     tags.includes("seo") ||
