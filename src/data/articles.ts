@@ -1059,6 +1059,98 @@ export const articles: ExternalArticle[] = [
         ],
       },
       {
+        heading: "Workload Isolation & Multi-Tenancy",
+        paragraphs: [
+          "Kubernetes lets one cluster safely run different worlds side by side — like separate locked floors in the same apartment building. Common workloads I isolate with namespaces include production workloads, development and staging environments, different business applications (like ruirutitans and portfolio), and different teams or departments.",
+        ],
+        bullets: [
+          {
+            label: "Resource Quotas:",
+            text: "Put a hard CPU, RAM, and Pod cap on each namespace so one noisy app (or staging test) can never starve production.",
+          },
+          {
+            label: "Network Policies:",
+            text: "Firewall rules inside the cluster controlling which Pods are allowed to talk to which other Pods or Services.",
+          },
+          {
+            label: "Role-Based Access Control (RBAC):",
+            text: "Decides which users or ServiceAccounts can view, create, or delete resources inside each namespace.",
+          },
+          {
+            label: "Pod Security Admission (PSA):",
+            text: "Automatically blocks unsafe Pod settings (like running as root or requesting host privileges) before the Pod can start.",
+          },
+        ],
+      },
+      {
+        heading: "Disaster Recovery & Infrastructure Reproducibility",
+        paragraphs: [
+          "Because every Deployment, Service, Ingress, RBAC rule, and Argo CD Application is saved as YAML in Git (declarative infrastructure), a dead VPS is no longer a panic.",
+          "With GitOps, I can spin up a brand-new server, install k3s, point Argo CD at Git, restore my PVC database/media backups and Secrets, and rebuild the entire platform consistently in minutes instead of manually clicking through dashboards.",
+        ],
+      },
+      {
+        heading: "Progressive Delivery (Safer Releases)",
+        paragraphs: [
+          "Instead of replacing every user's experience in one risky jump, progressive delivery lets me roll out changes gradually and revert automatically if errors spike:",
+        ],
+        bullets: [
+          {
+            label: "Canary Deployments:",
+            text: "Send a small slice of live traffic (for example, 5%–10%) to the new version first while monitoring errors before rolling out to everyone.",
+          },
+          {
+            label: "Blue-Green Deployments:",
+            text: "Run the new version (Green) alongside the current live version (Blue), test it thoroughly, then switch traffic over in one instant flip.",
+          },
+          {
+            label: "Traffic Splitting:",
+            text: "Gradually shift percentages of requests between versions using an Ingress controller or service mesh.",
+          },
+          {
+            label: "Automated Rollback:",
+            text: "Watch live metrics (error rate, latency, failed probes) and automatically roll traffic back to the last healthy version if thresholds break.",
+          },
+        ],
+      },
+      {
+        heading: "Advanced Production Capabilities (At a Glance)",
+        bullets: [
+          {
+            label: "Admission Controllers:",
+            text: "Enforce security and compliance policies right at the Reception Desk (kube-apiserver) before workloads enter the cluster.",
+          },
+          {
+            label: "Service Mesh:",
+            text: "Handles advanced service-to-service communication, mutual TLS encryption, traffic control, and deep observability.",
+          },
+          {
+            label: "Secrets Management Integration:",
+            text: "Connects workloads directly to external vaults (AWS Secrets Manager, Vault, Infisical) via ESO or the Secrets Store CSI Driver.",
+          },
+          {
+            label: "Vertical Pod Autoscaler (VPA):",
+            text: "Watches real usage and recommends or automatically adjusts container CPU and RAM requests/limits.",
+          },
+          {
+            label: "Pod Disruption Budgets (PDB):",
+            text: "Guarantees a minimum number of healthy Pods stay online during voluntary events like Node upgrades or drains.",
+          },
+          {
+            label: "Runtime Security:",
+            text: "Monitors running containers for suspicious behavior (unexpected shells, strange outbound connections, or file tampering).",
+          },
+          {
+            label: "OpenTelemetry Integration:",
+            text: "Standardizes distributed tracing, metrics, and logs across apps so slow requests are easy to trace end to end.",
+          },
+          {
+            label: "Multi-Cluster Management:",
+            text: "Manages workloads, policies, and deployments across multiple Kubernetes clusters from one central control plane.",
+          },
+        ],
+      },
+      {
         heading: "Glossary",
         bullets: [
           {
